@@ -863,3 +863,21 @@ body::after {
 #shareChapter[hidden], #btnShareSend[hidden] { display: none; }
 #shareChapter option { color: #1b2a55; }
 #btnShareSend { display: flex; justify-content: center; width: calc(100% - 40px); margin: 10px 20px 0; border-radius: 30px; }
+
+/* ajuste de foto */
+.crop-overlay { position: fixed; inset: 0; z-index: 5000; display: grid; place-items: center; padding: 16px; background: rgba(20, 16, 50, 0.7); }
+.crop-overlay[hidden] { display: none; }
+.crop-box { width: min(360px, 100%); max-height: 100%; overflow-y: auto; padding: 22px; text-align: center; border-radius: 28px; border: 1px solid var(--card-line); background: #fbfcff; color: #1d2b5c; }
+[data-theme="dark"] .crop-box { background: #22204a; color: #eeeaff; }
+.crop-box p { margin: 4px 0 16px; font-size: 0.9rem; opacity: 0.75; }
+.crop-stage { position: relative; width: min(280px, 100%); aspect-ratio: 1; margin: 0 auto; overflow: hidden; border-radius: 22px; }
+.crop-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+/* o círculo mostra o que aparece no card */
+.crop-stage::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgba(30, 24, 70, 0.55); border: 2px solid rgba(246, 192, 218, 0.9); pointer-events: none; }
+#photoCropZoom { width: 100%; margin: 18px 0; accent-color: #9a7fd6; }
+.crop-actions { display: flex; gap: 10px; }
+.crop-actions button { flex: 1; justify-content: center; }
+.photo-picker .cover-actions { flex-wrap: wrap; }
+#photoCropZoom { -webkit-appearance: none; appearance: none; height: 8px; padding: 0; border: 0; border-radius: 99px; background: #ddd2f5; }
+#photoCropZoom::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; border: 3px solid #fff; background: #9a7fd6; box-shadow: 0 2px 6px rgba(40, 30, 90, 0.35); }
+#photoCropZoom::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #fff; background: #9a7fd6; }

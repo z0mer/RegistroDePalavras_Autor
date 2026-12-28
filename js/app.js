@@ -399,29 +399,44 @@ const App = {
         document.getElementById('btnCoverRemove').style.display = data ? '' : 'none';
     },
 
-    // recorta a foto do personagem em um quadrado, puxando um pouco para o topo (rosto)
+    // guarda a foto inteira (reduzida) para poder reajustar depois, e abre o enquadramento
     async pickPhoto(file) {
         if (!file) return;
         try {
             const image = await createImageBitmap(file);
-            const side = Math.min(image.width, image.height);
+            const scale = Math.min(1, 900 / Math.max(image.width, image.height));
             const canvas = document.createElement('canvas');
-            canvas.width = canvas.height = Math.min(400, side);
-            canvas.getContext('2d').drawImage(image,
-                (image.width - side) / 2, (image.height - side) / 4, side, side,
-                0, 0, canvas.width, canvas.height);
-            this.setPhoto(canvas.toDataURL('image/jpeg', 0.8));
+            canvas.width = Math.round(image.width * scale);
+            canvas.height = Math.round(image.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#e9e0f7';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+            const full = canvas.toDataURL('image/jpeg', 0.8);
+            PhotoCrop.open(canvas, null, (photo, crop) => this.setPhoto(photo, true, full, crop));
         } catch (error) {
             console.error('Erro ao ler a foto:', error);
             this.showToast('Não consegui abrir essa imagem.', 'error');
         }
     },
 
-    setPhoto(data, changed = true) {
-        this.pendingPhoto = changed ? data : undefined;
+    // reajusta a foto atual (usa a imagem inteira quando ela existe)
+    adjustPhoto() {
+        const { photo, full, crop } = this.photoState;
+        if (!photo) return;
+        const image = new Image();
+        image.onload = () => PhotoCrop.open(image, full ? crop : null,
+            (result, newCrop) => this.setPhoto(result, true, full || photo, newCrop));
+        image.src = full || photo;
+    },
+
+    setPhoto(data, changed = true, full = '', crop = null) {
+        this.photoState = { photo: data, full, crop };
+        this.pendingPhoto = changed ? { photo: data, photoFull: full, photoCrop: crop } : undefined;
         const preview = document.getElementById('photoPreview');
         preview.style.backgroundImage = data ? `url("${data}")` : '';
         preview.classList.toggle('has-photo', !!data);
+        document.getElementById('btnPhotoAdjust').style.display = data ? '' : 'none';
         document.getElementById('btnPhotoRemove').style.display = data ? '' : 'none';
     },
 
@@ -1149,6 +1164,7 @@ const App = {
 
     setupModals() {
         document.getElementById('btnPhotoPick').addEventListener('click', () => document.getElementById('characterPhotoFile').click());
+        document.getElementById('btnPhotoAdjust').addEventListener('click', () => this.adjustPhoto());
         document.getElementById('btnPhotoRemove').addEventListener('click', () => this.setPhoto(''));
         document.getElementById('characterPhotoFile').addEventListener('change', e => {
             this.pickPhoto(e.target.files[0]);
@@ -1374,7 +1390,7 @@ const App = {
                 document.getElementById('characterPersonality').value = char.personality || '';
                 document.getElementById('characterQualities').value = char.qualities || '';
                 document.getElementById('characterFlaws').value = char.flaws || '';
-                this.setPhoto(char.photo || '', false);
+                this.setPhoto(char.photo || '', false, char.photoFull || '', char.photoCrop || null);
             }
         } else {
             title.textContent = 'Novo Personagem';
@@ -1881,7 +1897,7 @@ const App = {
         };
 
         // só mexe na foto se ela foi trocada ou removida
-        if (this.pendingPhoto !== undefined) characterData.photo = this.pendingPhoto;
+        if (this.pendingPhoto !== undefined) Object.assign(characterData, this.pendingPhoto);
 
         try {
             if (characterId) {
