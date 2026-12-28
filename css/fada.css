@@ -1,0 +1,236 @@
+/* ========================================
+   TEMA ENCANTADO
+   Azul, verde-água, roxo e rosa. Carregado depois de styles.css.
+   ======================================== */
+
+/* Claro: aurora de fada */
+:root,
+[data-theme="light"] {
+    --bg-primary: #f8f4ff;
+    --bg-secondary: #fffbfe;
+    --bg-tertiary: #f0e9fd;
+    --accent-primary: #8b6fd6;
+    --accent-secondary: #e58ab8;
+    --text-primary: #3b2d5c;
+    --text-secondary: #695a8c;
+    --text-muted: #8d80ab;
+    --border-color: rgba(139, 111, 214, 0.2);
+    --icon-color: #6c55b0;
+    --rosa: #f7b6d5;
+    --lilas: #cdb8fa;
+    --azul: #b5d4fb;
+    --agua: #b2ece3;
+    --ink: #33254f;
+    --glass: rgba(255, 252, 255, 0.82);
+    --glow: 0 8px 28px rgba(139, 111, 214, 0.16);
+}
+
+/* Escuro: noite estrelada */
+[data-theme="dark"] {
+    --bg-primary: #171231;
+    --bg-secondary: #211a42;
+    --bg-tertiary: #2e2558;
+    --accent-primary: #c3a9ff;
+    --accent-secondary: #ffa8d0;
+    --text-primary: #f6f0ff;
+    --text-secondary: #c9bce8;
+    --text-muted: #9d90c2;
+    --border-color: rgba(205, 184, 250, 0.2);
+    --icon-color: #e6dbff;
+    --glass: rgba(35, 27, 70, 0.82);
+    --glow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+body {
+    font-family: 'Quicksand', sans-serif;
+    background:
+        radial-gradient(circle at 8% 4%, rgba(247, 182, 213, 0.45), transparent 38%),
+        radial-gradient(circle at 96% 18%, rgba(181, 212, 251, 0.45), transparent 40%),
+        radial-gradient(circle at 12% 92%, rgba(178, 236, 227, 0.45), transparent 42%),
+        radial-gradient(circle at 92% 88%, rgba(205, 184, 250, 0.45), transparent 40%),
+        var(--bg-primary);
+    background-attachment: fixed;
+}
+
+[data-theme="dark"] body {
+    background:
+        radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent),
+        radial-gradient(1px 1px at 70% 15%, #ffd9ec, transparent),
+        radial-gradient(1.5px 1.5px at 85% 65%, #c9fff4, transparent),
+        radial-gradient(1px 1px at 35% 80%, #fff, transparent),
+        radial-gradient(circle at 10% 8%, rgba(167, 112, 214, 0.3), transparent 40%),
+        radial-gradient(circle at 92% 85%, rgba(45, 180, 180, 0.2), transparent 42%),
+        var(--bg-primary);
+    background-attachment: fixed;
+}
+
+h1, h2, h3, .logo-text, .book-card-content h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.page-header h1, .login-logo h1 {
+    font-family: 'Parisienne', cursive;
+    font-weight: 400;
+    font-size: 2.4rem;
+    line-height: 1.25;
+    color: var(--accent-primary);
+}
+
+.section-header h3::before, .chart-header h2::before, .recent-section h2::before {
+    content: "✦ ";
+    color: var(--accent-secondary);
+}
+
+/* Login e fundos */
+.login-screen, .app, .main-content { background: transparent; }
+
+.login-container {
+    background: var(--glass);
+    border: 1px solid var(--border-color);
+    border-radius: 180px 180px 32px 32px;
+    padding: 56px 28px 36px;
+    box-shadow: var(--glow);
+}
+
+.login-ornament { font-size: 2.2rem; color: var(--accent-primary); margin-bottom: 8px; }
+
+.btn-google { border: 1px solid var(--border-color); border-radius: 999px; box-shadow: var(--glow); }
+
+/* Cartões */
+.stat-card, .chart-section, .record-item, .book-card, .book-stat-card, .book-chart-section,
+.character-card, .scenario-card, .summary-content, .chapters-table-container,
+.royalties-stat-card, .royalties-table-container, .expenses-stat-card, .expenses-table-container,
+.comparison-chart-container, .comparison-book-card, .comparison-filters, .modal-content, .tabs-nav {
+    background: var(--glass);
+    border-color: var(--border-color);
+    border-radius: 22px;
+    box-shadow: var(--glow);
+}
+
+.modal-content { background: var(--bg-secondary); }
+.sidebar { background: var(--glass); border-color: var(--border-color); }
+.book-card { overflow: hidden; }
+
+/* Botões */
+.btn-primary, .btn-new-record, .mobile-nav-item.mobile-nav-add, .tab-btn.active,
+.filter-btn.active, .nav-item.active {
+    background: linear-gradient(120deg, var(--rosa), var(--lilas) 45%, var(--azul) 75%, var(--agua));
+    color: var(--ink);
+    border-color: transparent;
+}
+
+.btn-primary, .btn-new-record, .btn-secondary, .filter-btn, .tab-btn, .nav-item { border-radius: 999px; }
+
+.tab-btn.active:hover, .nav-item.active:hover { color: var(--ink); }
+
+.btn-primary svg, .btn-new-record svg, .tab-btn.active svg, .nav-item.active svg,
+.mobile-nav-item.mobile-nav-add svg { color: var(--ink); }
+
+.btn-secondary {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+
+.stat-icon { background: linear-gradient(135deg, var(--rosa), var(--lilas)); border-radius: 50%; }
+.stat-icon svg { color: var(--ink); }
+.stat-value, .book-stat-value, .record-words, .chapters-table .chapter-number { color: var(--accent-primary); }
+
+.form-group input, .form-group select, .form-group textarea { border-radius: 14px; }
+
+.mobile-nav {
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 26px 26px 0 0;
+    box-shadow: var(--glow);
+}
+
+/* Abas rolam de lado no celular */
+.tabs-nav { overflow-x: auto; }
+
+/* ===== Ateliê de Escrita ===== */
+.writer-select {
+    width: 100%;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font: 600 1rem 'Quicksand', sans-serif;
+}
+
+.writer-paper {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    box-shadow: var(--glow);
+}
+
+.writer-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px;
+    background: var(--bg-tertiary);
+    border-radius: 24px 24px 0 0;
+}
+
+.writer-toolbar button {
+    min-width: 40px;
+    height: 40px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font: 1.1rem 'Cormorant Garamond', serif;
+    cursor: pointer;
+}
+
+.writer-toolbar button:active { background: var(--lilas); color: var(--ink); }
+
+.writer-editor {
+    min-height: 55vh;
+    padding: 24px 20px;
+    outline: none;
+    font: 500 1.25rem/1.7 'Cormorant Garamond', serif;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.writer-editor:empty::before { content: attr(data-placeholder); color: var(--text-muted); font-style: italic; }
+.writer-editor p { margin-bottom: 0.7em; }
+.writer-editor strong { font-weight: 700; }
+.writer-editor h2, .writer-editor h3 { margin: 0.6em 0; color: var(--accent-primary); }
+.writer-editor blockquote { border-left: 3px solid var(--rosa); padding-left: 14px; margin: 0.7em 0; }
+.writer-editor ul, .writer-editor ol { padding-left: 24px; }
+.writer-editor hr { border: 0; text-align: center; margin: 1.2em 0; }
+.writer-editor hr::after { content: "✦  ☾  ✦"; color: var(--accent-secondary); }
+
+.writer-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px;
+    border-top: 1px dashed var(--border-color);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.writer-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.writer-actions button { flex: 1 1 140px; justify-content: center; padding: 12px; cursor: pointer; }
+
+@media (max-width: 768px) {
+    .page-header h1 { font-size: 2rem; }
+    .main-content { padding-bottom: 110px; }
+}
+
+.stat-icon { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; flex-shrink: 0; padding: 0; }
+.stat-icon svg { width: 22px; height: 22px; }

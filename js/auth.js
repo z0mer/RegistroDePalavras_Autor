@@ -8,15 +8,6 @@ const Auth = {
     // Initialize auth state listener
     init() {
         return new Promise((resolve) => {
-            // Handle redirect result first (for PWA standalone mode)
-            auth.getRedirectResult().then((result) => {
-                if (result && result.user) {
-                    console.log('✅ Login via redirect:', result.user.displayName);
-                }
-            }).catch((error) => {
-                console.error('❌ Erro no redirect:', error);
-            });
-
             auth.onAuthStateChanged((user) => {
                 this.currentUser = user;
                 
@@ -37,34 +28,25 @@ const Auth = {
     },
 
     // Sign in with Google
+    // Sempre por popup: o redirect falha em navegadores que bloqueiam
+    // armazenamento de terceiros quando o app não está no Firebase Hosting.
     async signInWithGoogle() {
         try {
-            // Check if running as installed PWA (standalone mode)
-            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || 
-                                 window.navigator.standalone === true;
-            
-            if (isStandalone) {
-                // Use redirect for PWA standalone mode (popup doesn't work well)
-                await auth.signInWithRedirect(googleProvider);
-                return null; // Will redirect, so no return
-            } else {
-                // Use popup for browser
-                const result = await auth.signInWithPopup(googleProvider);
-                console.log('✅ Login realizado:', result.user.displayName);
-                return result.user;
-            }
+            const result = await auth.signInWithPopup(googleProvider);
+            console.log('✅ Login realizado:', result.user.displayName);
+            return result.user;
         } catch (error) {
             console.error('❌ Erro no login:', error);
-            
-            if (error.code === 'auth/popup-closed-by-user') {
-                throw new Error('Login cancelado pelo usuário');
-            } else if (error.code === 'auth/popup-blocked') {
-                // Fallback to redirect if popup is blocked
-                await auth.signInWithRedirect(googleProvider);
-                return null;
-            } else {
-                throw new Error('Erro ao fazer login. Tente novamente.');
-            }
+            const messages = {
+                'auth/popup-closed-by-user': 'Login cancelado.',
+                'auth/cancelled-popup-request': 'Login cancelado.',
+                'auth/popup-blocked': 'O navegador bloqueou a janela de login. Libere pop-ups e tente de novo.',
+                'auth/unauthorized-domain': `Autorize o domínio ${window.location.hostname} no Firebase (Authentication > Configurações).`,
+                'auth/network-request-failed': 'Sem conexão. Verifique sua internet.',
+                'auth/web-storage-unsupported': 'Este navegador está bloqueando o armazenamento. Abra no Safari ou Chrome.',
+                'auth/operation-not-supported-in-this-environment': 'Abra o app no Safari ou Chrome para entrar.'
+            };
+            throw new Error(messages[error.code] || `Erro ao fazer login (${error.code || 'desconhecido'}).`);
         }
     },
 

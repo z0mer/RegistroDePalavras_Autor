@@ -49,6 +49,9 @@ const App = {
     },
 
     async initApp() {
+        if (this.started) return;
+        this.started = true;
+
         console.log('📱 Inicializando interface...');
         
         // Setup theme toggle
@@ -64,6 +67,7 @@ const App = {
         this.setupForms();
         this.setupChartFilters();
         this.setupTabs();
+        Writer.init();
 
         await this.loadData();
         this.initCharts();
@@ -84,7 +88,8 @@ const App = {
             btn.innerHTML = '<span class="loading-spinner"></span> Entrando...';
             btn.disabled = true;
             
-            await Auth.signInWithGoogle();
+            const user = await Auth.signInWithGoogle();
+            Storage.setUserId(user.uid);
             
             // Auth state listener will handle the rest
             await this.initApp();
@@ -100,6 +105,7 @@ const App = {
     async handleLogout() {
         if (confirm('Tem certeza que deseja sair?')) {
             try {
+                Writer.flush();
                 await Auth.signOut();
                 // Auth state listener will show login screen
                 window.location.reload();
@@ -110,13 +116,13 @@ const App = {
     },
 
     loadTheme() {
-        const savedTheme = localStorage.getItem('theme') || 'dark';
+        const savedTheme = localStorage.getItem('theme') || 'light';
         document.documentElement.setAttribute('data-theme', savedTheme);
         this.updateThemeIcon(savedTheme);
     },
 
     toggleTheme() {
-        const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('theme', newTheme);
@@ -277,6 +283,7 @@ const App = {
                 document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
                 document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
                 
+                Writer.flush();
                 btn.classList.add('active');
                 const tabId = 'tab' + btn.dataset.tab.charAt(0).toUpperCase() + btn.dataset.tab.slice(1);
                 document.getElementById(tabId).classList.add('active');
@@ -320,10 +327,10 @@ const App = {
             return `
                 <div class="record-item" data-id="${record.id}">
                     <div class="record-info">
-                        <div class="record-color" style="background: ${book?.color || '#84b6f4'}"></div>
+                        <div class="record-color" style="background: ${book?.color || '#a78bfa'}"></div>
                         <div class="record-details">
-                            <h4>${book?.title || 'Livro removido'}</h4>
-                            <p>${Storage.formatDate(record.date)}${record.notes ? ' • ' + record.notes : ''}</p>
+                            <h4>${this.escapeHtml(book?.title || 'Livro removido')}</h4>
+                            <p>${Storage.formatDate(record.date)}${record.notes ? ' • ' + this.escapeHtml(record.notes) : ''}</p>
                         </div>
                     </div>
                     <div class="record-words">${Storage.formatWords(record.words)}</div>
@@ -362,12 +369,12 @@ const App = {
                 datasets: [{
                     label: 'Palavras',
                     data: [],
-                    borderColor: '#84b6f4',
-                    backgroundColor: 'rgba(132, 182, 244, 0.1)',
+                    borderColor: '#a78bfa',
+                    backgroundColor: 'rgba(244, 143, 196, 0.16)',
                     borderWidth: 3,
                     fill: true,
                     tension: 0.4,
-                    pointBackgroundColor: '#84b6f4',
+                    pointBackgroundColor: '#a78bfa',
                     pointBorderColor: '#fff',
                     pointBorderWidth: 2,
                     pointRadius: 4,
@@ -381,7 +388,7 @@ const App = {
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: '#1a1a2e',
+                        backgroundColor: '#2b2150',
                         titleColor: '#f8fafc',
                         bodyColor: '#94a3b8',
                         borderColor: 'rgba(255, 255, 255, 0.1)',
@@ -395,12 +402,12 @@ const App = {
                 },
                 scales: {
                     x: {
-                        grid: { color: 'rgba(255, 255, 255, 0.05)', drawBorder: false },
+                        grid: { color: 'rgba(148, 120, 200, 0.14)', drawBorder: false },
                         ticks: { color: '#64748b', font: { size: 11 } }
                     },
                     y: {
                         beginAtZero: true,
-                        grid: { color: 'rgba(255, 255, 255, 0.05)', drawBorder: false },
+                        grid: { color: 'rgba(148, 120, 200, 0.14)', drawBorder: false },
                         ticks: { color: '#64748b', font: { size: 11 }, callback: (v) => Storage.formatWords(v) }
                     }
                 }
@@ -466,12 +473,12 @@ const App = {
                 datasets: [{
                     label: 'Palavras',
                     data: [],
-                    borderColor: '#84b6f4',
-                    backgroundColor: 'rgba(132, 182, 244, 0.1)',
+                    borderColor: '#a78bfa',
+                    backgroundColor: 'rgba(244, 143, 196, 0.16)',
                     borderWidth: 3,
                     fill: true,
                     tension: 0.4,
-                    pointBackgroundColor: '#84b6f4',
+                    pointBackgroundColor: '#a78bfa',
                     pointBorderColor: '#fff',
                     pointBorderWidth: 2,
                     pointRadius: 4
@@ -482,8 +489,8 @@ const App = {
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#64748b' } },
-                    y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#64748b', callback: (v) => Storage.formatWords(v) } }
+                    x: { grid: { color: 'rgba(148, 120, 200, 0.14)' }, ticks: { color: '#64748b' } },
+                    y: { beginAtZero: true, grid: { color: 'rgba(148, 120, 200, 0.14)' }, ticks: { color: '#64748b', callback: (v) => Storage.formatWords(v) } }
                 }
             }
         });
@@ -668,10 +675,10 @@ const App = {
             return `
                 <div class="record-item" data-id="${record.id}">
                     <div class="record-info">
-                        <div class="record-color" style="background: ${this.currentBook?.color || '#84b6f4'}"></div>
+                        <div class="record-color" style="background: ${this.currentBook?.color || '#a78bfa'}"></div>
                         <div class="record-details">
                             <h4>${Storage.formatDate(record.date)}</h4>
-                            <p>${subtitle || 'Sem capítulo'}</p>
+                            <p>${this.escapeHtml(subtitle || 'Sem capítulo')}</p>
                         </div>
                     </div>
                     <div class="record-words">${Storage.formatWords(record.words)}</div>
@@ -810,6 +817,8 @@ const App = {
         const emptyState = document.getElementById('chaptersEmpty');
         const table = document.querySelector('.chapters-table');
 
+        Writer.refresh();
+
         if (this.chapters.length === 0) {
             table.style.display = 'none';
             emptyState.style.display = 'block';
@@ -841,6 +850,9 @@ const App = {
                         </span>
                     </td>
                     <td class="chapter-actions">
+                        <button class="btn-icon" onclick="Writer.openChapter('${chapter.id}')" title="Escrever">
+                            <i data-lucide="feather"></i>
+                        </button>
                         <button class="btn-icon" onclick="App.editChapter('${chapter.id}')" title="Editar">
                             <i data-lucide="pencil"></i>
                         </button>
@@ -1113,7 +1125,7 @@ const App = {
         } else {
             title.textContent = 'Novo Livro';
             document.querySelectorAll('#formBook .color-option').forEach((btn, i) => btn.classList.toggle('active', i === 0));
-            document.getElementById('bookColor').value = '#84b6f4';
+            document.getElementById('bookColor').value = '#a78bfa';
             document.getElementById('bookEmoji').value = '📖';
         }
 
@@ -1477,6 +1489,7 @@ const App = {
                 this.renderScenarios();
                 this.showToast('Cenário excluído!', 'success');
             } else if (type === 'chapter') {
+                Writer.cancel(id);
                 await Storage.deleteChapter(id);
                 this.chapters = this.chapters.filter(c => c.id !== id);
                 this.renderChapters();
@@ -1701,7 +1714,7 @@ const App = {
             if (chapterId) {
                 await Storage.updateChapter(chapterId, chapterData);
                 const index = this.chapters.findIndex(c => c.id === chapterId);
-                if (index !== -1) this.chapters[index] = { id: chapterId, ...chapterData };
+                if (index !== -1) Object.assign(this.chapters[index], chapterData);
                 this.showToast('Capítulo atualizado!', 'success');
             } else {
                 const newChapter = await Storage.createChapter(chapterData);
@@ -1926,7 +1939,7 @@ const App = {
                 return 0;
             });
 
-            const bookColor = book.color || '#84b6f4';
+            const bookColor = book.color || '#a78bfa';
 
             return {
                 label: book.title,

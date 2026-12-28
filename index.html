@@ -6,7 +6,7 @@
     <title>Registro de Palavras</title>
     
     <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#84b6f4">
+    <meta name="theme-color" content="#c9b6f7">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Registro">
@@ -16,12 +16,13 @@
     
     <!-- Icons -->
     <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
-    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-512.png">
     
     <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/fada.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,700&family=Parisienne&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
@@ -30,9 +31,9 @@
     <div class="login-screen" id="loginScreen">
         <div class="login-container">
             <div class="login-logo">
-                <i data-lucide="book-open" class="login-logo-icon"></i>
+                <div class="login-ornament" aria-hidden="true">✦ ☾ ✦</div>
                 <h1>Registro de Palavras</h1>
-                <p>Acompanhe seu progresso de escrita</p>
+                <p>Onde as suas histórias ganham asas</p>
             </div>
             <button class="btn-google" id="btnGoogleLogin">
                 <svg viewBox="0 0 24 24" width="24" height="24">
@@ -95,8 +96,8 @@
             <!-- Dashboard Page -->
             <section class="page active" id="dashboardPage">
                 <header class="page-header">
-                    <h1>Dashboard</h1>
-                    <p class="page-subtitle">Acompanhe seu progresso de escrita</p>
+                    <h1>Meu Grimório</h1>
+                    <p class="page-subtitle">Cada palavra é um pouquinho de magia ✨</p>
                 </header>
 
                 <!-- Stats Cards -->
@@ -239,6 +240,7 @@
                     <button class="tab-btn" data-tab="summary"><i data-lucide="file-text" class="tab-icon"></i><span class="tab-text">Resumo</span></button>
                     <button class="tab-btn" data-tab="settings"><i data-lucide="map-pin" class="tab-icon"></i><span class="tab-text">Cenários</span></button>
                     <button class="tab-btn" data-tab="chapters"><i data-lucide="book-open" class="tab-icon"></i><span class="tab-text">Capítulos</span></button>
+                    <button class="tab-btn" data-tab="writing"><i data-lucide="feather" class="tab-icon"></i><span class="tab-text">Escrita</span></button>
                     <button class="tab-btn" data-tab="expenses"><i data-lucide="receipt" class="tab-icon"></i><span class="tab-text">Gastos</span></button>
                     <button class="tab-btn" data-tab="royalties" id="tabBtnRoyalties" style="display: none;"><i data-lucide="coins" class="tab-icon"></i><span class="tab-text">Royalties</span></button>
                 </div>
@@ -348,6 +350,46 @@
                             <div class="empty-state" id="chaptersEmpty">
                                 <span class="empty-icon">📖</span>
                                 <p>Nenhum capítulo cadastrado.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Writing Tab -->
+                    <div class="tab-content" id="tabWriting">
+                        <div class="section-header">
+                            <h3>Ateliê de Escrita</h3>
+                            <button class="btn-primary btn-sm" id="btnWriterNew">+ Capítulo</button>
+                        </div>
+                        <div class="empty-state" id="writerEmpty">
+                            <span class="empty-icon">🪶</span>
+                            <p>Crie um capítulo para começar a escrever.</p>
+                        </div>
+                        <div id="writerArea">
+                            <select id="writerChapter" class="writer-select" aria-label="Capítulo"></select>
+                            <div class="writer-paper">
+                                <div class="writer-toolbar" id="writerToolbar">
+                                    <button type="button" data-cmd="bold" title="Negrito"><b>N</b></button>
+                                    <button type="button" data-cmd="italic" title="Itálico"><i>I</i></button>
+                                    <button type="button" data-cmd="underline" title="Sublinhado"><u>S</u></button>
+                                    <button type="button" data-cmd="h2" title="Título">T</button>
+                                    <button type="button" data-cmd="justifyCenter" title="Centralizar">≡</button>
+                                    <button type="button" data-cmd="justifyLeft" title="Alinhar à esquerda">⫷</button>
+                                    <button type="button" data-cmd="quote" title="Citação">❝</button>
+                                    <button type="button" data-cmd="scene" title="Separador de cena">✦</button>
+                                    <button type="button" data-cmd="undo" title="Desfazer">↶</button>
+                                    <button type="button" data-cmd="redo" title="Refazer">↷</button>
+                                </div>
+                                <div class="writer-editor" id="writerEditor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Era uma vez…"></div>
+                                <div class="writer-footer">
+                                    <span id="writerCount">0 palavras</span>
+                                    <span id="writerStatus"></span>
+                                </div>
+                            </div>
+                            <div class="writer-actions">
+                                <button type="button" class="btn-primary btn-sm" id="btnWriterCopy">Copiar formatado</button>
+                                <button type="button" class="btn-secondary" id="btnWriterImport">Importar .md</button>
+                                <button type="button" class="btn-secondary" id="btnWriterExport">Baixar .md</button>
+                                <input type="file" id="writerFile" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
                             </div>
                         </div>
                     </div>
@@ -507,24 +549,24 @@
                 <div class="form-group">
                     <label for="bookColor">Cor do Livro</label>
                     <div class="color-picker">
-                        <button type="button" class="color-option active" data-color="#84b6f4" style="background: #84b6f4"></button>
-                        <button type="button" class="color-option" data-color="#6366f1" style="background: #6366f1"></button>
+                        <button type="button" class="color-option active" data-color="#a78bfa" style="background: #a78bfa"></button>
+                        <button type="button" class="color-option" data-color="#c4b5fd" style="background: #c4b5fd"></button>
+                        <button type="button" class="color-option" data-color="#f49ac1" style="background: #f49ac1"></button>
+                        <button type="button" class="color-option" data-color="#f9a8d4" style="background: #f9a8d4"></button>
+                        <button type="button" class="color-option" data-color="#e879b9" style="background: #e879b9"></button>
+                        <button type="button" class="color-option" data-color="#d8b4fe" style="background: #d8b4fe"></button>
                         <button type="button" class="color-option" data-color="#8b5cf6" style="background: #8b5cf6"></button>
-                        <button type="button" class="color-option" data-color="#ec4899" style="background: #ec4899"></button>
-                        <button type="button" class="color-option" data-color="#f43f5e" style="background: #f43f5e"></button>
-                        <button type="button" class="color-option" data-color="#ef4444" style="background: #ef4444"></button>
-                        <button type="button" class="color-option" data-color="#f97316" style="background: #f97316"></button>
-                        <button type="button" class="color-option" data-color="#f59e0b" style="background: #f59e0b"></button>
-                        <button type="button" class="color-option" data-color="#eab308" style="background: #eab308"></button>
-                        <button type="button" class="color-option" data-color="#84cc16" style="background: #84cc16"></button>
-                        <button type="button" class="color-option" data-color="#22c55e" style="background: #22c55e"></button>
-                        <button type="button" class="color-option" data-color="#10b981" style="background: #10b981"></button>
-                        <button type="button" class="color-option" data-color="#14b8a6" style="background: #14b8a6"></button>
-                        <button type="button" class="color-option" data-color="#06b6d4" style="background: #06b6d4"></button>
-                        <button type="button" class="color-option" data-color="#0ea5e9" style="background: #0ea5e9"></button>
-                        <button type="button" class="color-option" data-color="#64748b" style="background: #64748b"></button>
+                        <button type="button" class="color-option" data-color="#818cf8" style="background: #818cf8"></button>
+                        <button type="button" class="color-option" data-color="#84b6f4" style="background: #84b6f4"></button>
+                        <button type="button" class="color-option" data-color="#7dd3fc" style="background: #7dd3fc"></button>
+                        <button type="button" class="color-option" data-color="#5eead4" style="background: #5eead4"></button>
+                        <button type="button" class="color-option" data-color="#2dd4bf" style="background: #2dd4bf"></button>
+                        <button type="button" class="color-option" data-color="#6ee7d8" style="background: #6ee7d8"></button>
+                        <button type="button" class="color-option" data-color="#a5b4fc" style="background: #a5b4fc"></button>
+                        <button type="button" class="color-option" data-color="#6d5bd0" style="background: #6d5bd0"></button>
+                        <button type="button" class="color-option" data-color="#fbcfe8" style="background: #fbcfe8"></button>
                     </div>
-                    <input type="hidden" id="bookColor" value="#84b6f4">
+                    <input type="hidden" id="bookColor" value="#a78bfa">
                 </div>
                 <div class="form-group">
                     <label class="toggle-label">
@@ -881,13 +923,14 @@
     <script src="js/firebase-config.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/editor.js"></script>
     <script src="js/app.js"></script>
     
     <!-- Service Worker Registration -->
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js')
+                navigator.serviceWorker.register('sw.js')
                     .then(reg => console.log('✅ Service Worker registrado!', reg.scope))
                     .catch(err => console.log('❌ Erro no Service Worker:', err));
             });

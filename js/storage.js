@@ -612,7 +612,8 @@ const Storage = {
     },
 
     getDateString(date = new Date()) {
-        return date.toISOString().split('T')[0];
+        const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+        return local.toISOString().split('T')[0];
     },
 
     // Chapter status helpers
