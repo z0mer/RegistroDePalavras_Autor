@@ -144,8 +144,8 @@ const UI = {
     },
 
     // ---------- Paginação ----------
-    paginate(key, list, container, rerender) {
-        const total = Math.max(1, Math.ceil(list.length / this.PAGE_SIZE));
+    paginate(key, list, container, rerender, size = this.PAGE_SIZE) {
+        const total = Math.max(1, Math.ceil(list.length / size));
         const page = Math.min(Math.max(this.pages[key] || 1, 1), total);
         this.pages[key] = page;
 
@@ -170,6 +170,6 @@ const UI = {
         prev.addEventListener('click', () => go(-1));
         next.addEventListener('click', () => go(1));
 
-        return list.slice((page - 1) * this.PAGE_SIZE, page * this.PAGE_SIZE);
+        return list.slice((page - 1) * size, page * size);
     }
 };

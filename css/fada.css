@@ -1,6 +1,6 @@
 /* ========================================
    TEMA ENCANTADO - mar e lua
-   Azul em primeiro lugar, com verde-água, rosa e um toque de lilás.
+   Azul em primeiro lugar, com roxo, rosa e um toque de lilás.
    Carregado depois de styles.css.
    ======================================== */
 
@@ -19,7 +19,7 @@
     --rosa: #f6c0da;
     --lilas: #c9c2f5;
     --azul: #a9d2ff;
-    --agua: #abe9e2;
+    --roxo: #b9a8f0;
     --ink: #102a52;
     --glass: rgba(251, 253, 255, 0.86);
     --glow: 0 8px 26px rgba(47, 111, 190, 0.14);
@@ -48,7 +48,7 @@ body {
     background:
         radial-gradient(circle at 92% 4%, rgba(246, 192, 218, 0.45), transparent 34%),
         radial-gradient(circle at 4% 30%, rgba(169, 210, 255, 0.55), transparent 42%),
-        radial-gradient(circle at 80% 92%, rgba(171, 233, 226, 0.55), transparent 44%),
+        radial-gradient(circle at 80% 92%, rgba(185, 168, 240, 0.55), transparent 44%),
         var(--bg-primary);
     background-attachment: fixed;
 }
@@ -57,9 +57,9 @@ body {
     background:
         radial-gradient(1.5px 1.5px at 22% 28%, #fff, transparent),
         radial-gradient(1px 1px at 72% 14%, #ffd9ec, transparent),
-        radial-gradient(1.5px 1.5px at 84% 66%, #c9fff4, transparent),
+        radial-gradient(1.5px 1.5px at 84% 66%, #dccfff, transparent),
         radial-gradient(circle at 8% 6%, rgba(63, 125, 210, 0.34), transparent 42%),
-        radial-gradient(circle at 94% 88%, rgba(46, 180, 180, 0.22), transparent 44%),
+        radial-gradient(circle at 94% 88%, rgba(128, 90, 213, 0.28), transparent 44%),
         var(--bg-primary);
     background-attachment: fixed;
 }
@@ -110,21 +110,22 @@ h1, h2, h3, .logo-text, .page-header h1, .book-card-content h3, .book-header-inf
 .sidebar { background: var(--glass); border-color: var(--border-color); }
 .book-card { overflow: hidden; }
 .book-cover { position: relative; }
-.book-cover::after {
-    content: "✦      ·   ✧";
-    position: absolute;
-    left: 18px;
-    bottom: 10px;
-    color: rgba(255, 255, 255, 0.85);
-    white-space: pre;
-}
 .book-cover .launched-badge {
-    background: rgba(255, 255, 255, 0.9);
-    color: #17325c;
+    position: absolute;
+    top: 0;
+    right: 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    width: 66px;
+    padding: 12px 4px 22px;
+    background: linear-gradient(180deg, #3f6fd1, #7a55c7);
+    color: #fff;
+    border-radius: 0;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 13px), 0 100%);
     text-transform: none;
     letter-spacing: 0;
-    font: italic 700 0.8rem 'Nunito', sans-serif;
+    font: 700 0.68rem 'Nunito', sans-serif;
 }
+.book-cover .launched-badge svg { width: 20px; height: 20px; color: #fff; }
 
 .record-actions { opacity: 1; }
 .record-info { flex: 1; min-width: 0; }
@@ -132,7 +133,7 @@ h1, h2, h3, .logo-text, .page-header h1, .book-card-content h3, .book-header-inf
 /* ===== Botões ===== */
 .btn-primary, .btn-new-record, .mobile-nav-item.mobile-nav-add, .filter-btn.active,
 .nav-item.active, .tab-btn.active, .tab-btn.active:hover, .nav-item.active:hover {
-    background: linear-gradient(120deg, var(--agua), var(--azul) 55%, var(--rosa));
+    background: linear-gradient(120deg, var(--roxo), var(--azul) 55%, var(--rosa));
     color: var(--ink);
     border-color: transparent;
 }
@@ -150,7 +151,7 @@ h1, h2, h3, .logo-text, .page-header h1, .book-card-content h3, .book-header-inf
 .stat-icon {
     display: flex; align-items: center; justify-content: center;
     width: 48px; height: 48px; flex-shrink: 0; padding: 0;
-    background: linear-gradient(135deg, var(--agua), var(--azul));
+    background: linear-gradient(135deg, var(--roxo), var(--azul));
     border-radius: 50%;
 }
 .stat-icon svg { width: 22px; height: 22px; color: var(--ink); }
@@ -217,7 +218,7 @@ h1, h2, h3, .logo-text, .page-header h1, .book-card-content h3, .book-header-inf
 .sheet-option.selected { background: var(--bg-tertiary); font-weight: 700; }
 .sheet-option.selected .sheet-check { visibility: visible; }
 
-.toggle-label input:checked + .toggle-switch { background: #2ec4c6; }
+.toggle-label input:checked + .toggle-switch { background: #7c6ad6; }
 
 /* ===== Cor do livro ===== */
 .color-picker { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
@@ -255,11 +256,11 @@ h1, h2, h3, .logo-text, .page-header h1, .book-card-content h3, .book-header-inf
 .royalties-table .royalty-value { color: var(--accent-primary); }
 .expenses-table .expense-paid .paid-badge.paid-0 { background: rgba(226, 122, 169, 0.2); color: var(--accent-secondary); }
 .expenses-table .expense-paid .paid-badge.paid-50 { background: rgba(155, 127, 212, 0.22); color: var(--text-primary); }
-.expenses-table .expense-paid .paid-badge.paid-100 { background: rgba(46, 196, 198, 0.22); color: var(--text-primary); }
+.expenses-table .expense-paid .paid-badge.paid-100 { background: rgba(124, 106, 214, 0.22); color: var(--text-primary); }
 
 .status-badge.status-not_written { background: var(--bg-tertiary); color: var(--text-secondary); }
 .status-badge.status-writing { background: rgba(91, 156, 240, 0.22); color: var(--accent-primary); }
-.status-badge.status-written { background: rgba(46, 196, 198, 0.22); color: var(--text-primary); }
+.status-badge.status-written { background: rgba(124, 106, 214, 0.22); color: var(--text-primary); }
 .status-badge.status-revised { background: rgba(155, 127, 212, 0.22); color: var(--text-primary); }
 .status-badge.status-rewrite { background: rgba(226, 122, 169, 0.22); color: var(--accent-secondary); }
 
@@ -310,7 +311,7 @@ h1, h2, h3, .logo-text, .page-header h1, .book-card-content h3, .book-header-inf
 }
 
 .toast { border-radius: 20px; border-left-width: 1px; }
-.toast.success { border-color: #2ec4c6; }
+.toast.success { border-color: #7c6ad6; }
 .toast.error { border-color: #e27aa9; }
 
 /* ===== Ateliê de Escrita ===== */
@@ -337,7 +338,7 @@ h1, h2, h3, .logo-text, .page-header h1, .book-card-content h3, .book-header-inf
 .writer-editor:empty::before { content: attr(data-placeholder); color: var(--text-muted); font-style: italic; }
 .writer-editor p { margin-bottom: 0.8em; }
 .writer-editor h2, .writer-editor h3 { margin: 0.6em 0; color: var(--accent-primary); }
-.writer-editor blockquote { border-left: 3px solid var(--agua); padding-left: 14px; margin: 0.8em 0; }
+.writer-editor blockquote { border-left: 3px solid var(--roxo); padding-left: 14px; margin: 0.8em 0; }
 .writer-editor ul, .writer-editor ol { padding-left: 24px; }
 .writer-editor hr { border: 0; text-align: center; margin: 1.2em 0; }
 .writer-editor hr::after { content: "✦  ☾  ✦"; color: var(--accent-secondary); }
@@ -382,3 +383,33 @@ h1, h2, h3, .logo-text, .page-header h1, .book-card-content h3, .book-header-inf
     .record-actions { gap: 4px; }
     .record-actions .btn-icon { width: 32px; height: 32px; }
 }
+
+/* ===== Nada ultrapassa a largura da tela ===== */
+html, body, .app { max-width: 100%; overflow-x: clip; }
+.main-content, .page, .tab-contents, .tab-content, .tabs-nav { min-width: 0; max-width: 100%; }
+.book-header-info h1 { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+
+/* ===== Menu inferior: cinco colunas iguais ===== */
+@media (max-width: 768px) {
+    .main-content { width: 100%; }
+    .mobile-nav {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        align-items: center;
+        justify-items: center;
+        padding: 10px 6px max(10px, env(safe-area-inset-bottom));
+    }
+    .mobile-nav-item { width: 100%; max-width: none; padding: 4px 0; }
+    .mobile-nav-item.mobile-nav-add { width: 52px; height: 52px; max-width: 52px; margin: 0; padding: 0; }
+}
+
+.account-name { margin-top: 4px; }
+.account-name label { display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 6px; }
+.account-name div { display: flex; gap: 8px; }
+.account-name input {
+    flex: 1; min-width: 0; padding: 12px 16px; font-size: 1rem;
+    border-radius: 999px; border: 1px solid var(--border-color);
+    background: var(--bg-tertiary); color: var(--text-primary);
+}
+
+.account-body .account-name { padding: 0; }

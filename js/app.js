@@ -9,9 +9,7 @@ const App = {
     currentBookId: null,
     currentBook: null,
     currentDeleteTarget: null,
-    wordsChart: null,
     bookChart: null,
-    chartRange: 7,
 
     // Book detail data
     characters: [],
@@ -67,15 +65,18 @@ const App = {
         this.setupNavigation();
         this.setupModals();
         this.setupForms();
-        this.setupChartFilters();
         this.setupTabs();
         Writer.init();
         UI.init();
-        document.getElementById('btnAccount').addEventListener('click', () => this.openModal('modalAccount'));
+        document.getElementById('btnAccount').addEventListener('click', () => this.openAccount());
+        document.getElementById('userName').addEventListener('click', () => this.openAccount());
+        document.getElementById('formName').addEventListener('submit', e => {
+            e.preventDefault();
+            this.saveName();
+        });
         document.getElementById('btnLogoutMobile').addEventListener('click', () => this.handleLogout());
 
         await this.loadData();
-        this.initCharts();
 
         document.getElementById('recordDate').value = Storage.getDateString();
         
@@ -104,6 +105,24 @@ const App = {
             this.showToast(error.message, 'error');
             btn.innerHTML = originalText;
             btn.disabled = false;
+        }
+    },
+
+    openAccount() {
+        document.getElementById('accountName').value = auth.currentUser?.displayName || '';
+        this.openModal('modalAccount');
+    },
+
+    async saveName() {
+        const displayName = document.getElementById('accountName').value.trim();
+        if (!displayName) return this.showToast('Escreva um nome.', 'info');
+        try {
+            await auth.currentUser.updateProfile({ displayName });
+            Auth.updateUserInfo(auth.currentUser);
+            this.showToast('Nome atualizado!', 'success');
+        } catch (error) {
+            console.error('Erro ao salvar nome:', error);
+            this.showToast('Não consegui salvar o nome.', 'error');
         }
     },
 
@@ -219,7 +238,6 @@ const App = {
         
         if (page === 'dashboard') {
             document.getElementById('dashboardPage').classList.add('active');
-            this.updateChart();
             window.location.hash = 'dashboard';
             localStorage.setItem('lastPage', 'dashboard');
             localStorage.removeItem('lastBookId');
@@ -316,7 +334,7 @@ const App = {
 
     renderRecentRecords() {
         const container = document.getElementById('recentRecords');
-        const recentRecords = this.records.slice(0, 10);
+        const recentRecords = UI.paginate('recent', this.records, container, () => this.renderRecentRecords(), 5);
 
         if (recentRecords.length === 0) {
             container.innerHTML = `
@@ -355,119 +373,6 @@ const App = {
     // CHARTS
     // ========================================
 
-    setupChartFilters() {
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                this.chartRange = btn.dataset.range === 'all' ? 'all' : parseInt(btn.dataset.range);
-                this.updateChart();
-            });
-        });
-    },
-
-    initCharts() {
-        const ctx = document.getElementById('wordsChart').getContext('2d');
-        
-        this.wordsChart = new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: [],
-                datasets: [{
-                    label: 'Palavras',
-                    data: [],
-                    borderColor: '#5b9cf0',
-                    backgroundColor: 'rgba(94, 214, 205, 0.18)',
-                    borderWidth: 3,
-                    fill: true,
-                    tension: 0.4,
-                    pointBackgroundColor: '#5b9cf0',
-                    pointBorderColor: '#fff',
-                    pointBorderWidth: 2,
-                    pointRadius: 4,
-                    pointHoverRadius: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: { intersect: false, mode: 'index' },
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: '#132a52',
-                        titleColor: '#f8fafc',
-                        bodyColor: '#7f97bd',
-                        borderColor: 'rgba(255, 255, 255, 0.1)',
-                        borderWidth: 1,
-                        padding: 12,
-                        displayColors: false,
-                        callbacks: {
-                            label: (context) => `${Storage.formatWords(context.raw)} palavras`
-                        }
-                    }
-                },
-                scales: {
-                    x: {
-                        grid: { color: 'rgba(110, 160, 220, 0.16)', drawBorder: false },
-                        ticks: { color: '#64748b', font: { size: 11 } }
-                    },
-                    y: {
-                        beginAtZero: true,
-                        grid: { color: 'rgba(110, 160, 220, 0.16)', drawBorder: false },
-                        ticks: { color: '#64748b', font: { size: 11 }, callback: (v) => Storage.formatWords(v) }
-                    }
-                }
-            }
-        });
-
-        this.updateChart();
-    },
-
-    updateChart() {
-        if (!this.wordsChart) return;
-
-        let filteredRecords = [...this.records];
-        
-        if (this.chartRange !== 'all') {
-            const startDate = new Date();
-            startDate.setDate(startDate.getDate() - this.chartRange);
-            filteredRecords = filteredRecords.filter(r => new Date(r.date) >= startDate);
-        }
-
-        const dataByDate = {};
-        filteredRecords.forEach(record => {
-            dataByDate[record.date] = (dataByDate[record.date] || 0) + record.words;
-        });
-
-        const sortedDates = Object.keys(dataByDate).sort();
-        
-        if (this.chartRange !== 'all' && sortedDates.length > 0) {
-            const allDates = [];
-            const endDate = new Date();
-            const startDate = new Date();
-            startDate.setDate(startDate.getDate() - this.chartRange + 1);
-
-            for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
-                const dateStr = Storage.getDateString(d);
-                allDates.push(dateStr);
-                if (!dataByDate[dateStr]) dataByDate[dateStr] = 0;
-            }
-            
-            sortedDates.length = 0;
-            sortedDates.push(...allDates);
-        }
-
-        const labels = sortedDates.map(date => {
-            const d = new Date(date + 'T00:00:00');
-            return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-        });
-
-        this.wordsChart.data.labels = labels;
-        this.wordsChart.data.datasets[0].data = sortedDates.map(date => dataByDate[date]);
-        this.wordsChart.update();
-    },
-
     initBookChart() {
         const ctx = document.getElementById('bookChart').getContext('2d');
         
@@ -481,7 +386,7 @@ const App = {
                     label: 'Palavras',
                     data: [],
                     borderColor: '#5b9cf0',
-                    backgroundColor: 'rgba(94, 214, 205, 0.18)',
+                    backgroundColor: 'rgba(139, 110, 220, 0.22)',
                     borderWidth: 3,
                     fill: true,
                     tension: 0.4,
@@ -550,7 +455,19 @@ const App = {
         container.innerHTML = sortedBooks.map(book => {
             const bookRecords = this.records.filter(r => r.bookId === book.id);
             const totalWords = Storage.calculateTotalWords(bookRecords);
-            const launchedBadge = book.isLaunched ? '<span class="launched-badge">Lançado</span>' : '';
+            const launchedBadge = book.isLaunched
+                ? '<span class="launched-badge"><i data-lucide="book-check"></i>Lançado</span>' : '';
+            const cardStats = book.isLaunched ? '' : `
+                        <div class="book-card-stats">
+                            <div class="stat">
+                                <span>${Storage.formatWords(totalWords)}</span>
+                                <span>palavras</span>
+                            </div>
+                            <div class="stat">
+                                <span>${bookRecords.length}</span>
+                                <span>registros</span>
+                            </div>
+                        </div>`;
 
             return `
                 <div class="book-card" onclick="App.openBookDetails('${book.id}')">
@@ -561,20 +478,12 @@ const App = {
                     <div class="book-card-content">
                         <h3>${this.escapeHtml(book.title)}</h3>
                         <p class="book-author">por ${this.escapeHtml(book.author)}</p>
-                        <div class="book-card-stats">
-                            <div class="stat">
-                                <span>${Storage.formatWords(totalWords)}</span>
-                                <span>palavras</span>
-                            </div>
-                            <div class="stat">
-                                <span>${bookRecords.length}</span>
-                                <span>registros</span>
-                            </div>
-                        </div>
+                        ${cardStats}
                     </div>
                 </div>
             `;
         }).join('');
+        lucide.createIcons();
     },
 
     async openBookDetails(bookId) {
@@ -611,7 +520,7 @@ const App = {
         }
 
         // Disable/enable tabs based on launched status
-        const disabledTabs = ['progress', 'characters', 'summary', 'settings'];
+        const disabledTabs = ['progress', 'characters', 'summary', 'settings', 'chapters', 'writing'];
         disabledTabs.forEach(tabName => {
             const tabBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
             const tabContent = document.getElementById(`tab${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`);

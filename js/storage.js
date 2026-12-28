@@ -530,7 +530,7 @@ const Storage = {
     // Expense type colors helper
     getExpenseTypeColor(type) {
         const colors = {
-            'Brindes': '#2ec4c6',
+            'Brindes': '#7c6ad6',
             'Capa': '#4a90e2',
             'Diagramação': '#6c7ee1',
             'Divulgação': '#35a7d8',

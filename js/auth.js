@@ -81,7 +81,7 @@ const Auth = {
         const userAvatarMobileEl = document.getElementById('userAvatarMobile');
         
         if (userNameEl) {
-            userNameEl.textContent = user.displayName?.split(' ')[0] || 'Usuário';
+            userNameEl.textContent = user.displayName || 'Usuário';
         }
         
         if (userAvatarEl && user.photoURL) {
@@ -90,7 +90,7 @@ const Auth = {
         }
 
         if (userNameMobileEl) {
-            userNameMobileEl.textContent = user.displayName?.split(' ')[0] || 'Usuário';
+            userNameMobileEl.textContent = user.displayName || 'Usuário';
         }
         
         if (userAvatarMobileEl && user.photoURL) {

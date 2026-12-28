@@ -36,7 +36,7 @@
                         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0" stop-color="#0d1f45"/>
                             <stop offset="0.55" stop-color="#2c5f9e"/>
-                            <stop offset="0.82" stop-color="#7cc4d8"/>
+                            <stop offset="0.82" stop-color="#8d7fd6"/>
                             <stop offset="1" stop-color="#f4c4dc"/>
                         </linearGradient>
                         <mask id="crescent">
@@ -57,8 +57,8 @@
                         <circle cx="272" cy="56" r="1.4"/><circle cx="160" cy="130" r="1"/>
                         <path d="M140 92 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z"/>
                     </g>
-                    <path d="M0 258 Q40 240 80 258 T160 258 T240 258 T320 258 V340 H0Z" fill="#8fdcd4" opacity="0.75"/>
-                    <path d="M0 282 Q40 264 80 282 T160 282 T240 282 T320 282 V340 H0Z" fill="#4f9fca"/>
+                    <path d="M0 258 Q40 240 80 258 T160 258 T240 258 T320 258 V340 H0Z" fill="#a996e6" opacity="0.75"/>
+                    <path d="M0 282 Q40 264 80 282 T160 282 T240 282 T320 282 V340 H0Z" fill="#5b74c9"/>
                     <path d="M0 306 Q40 290 80 306 T160 306 T240 306 T320 306 V340 H0Z" fill="#1f4b82"/>
                 </svg>
             </div>
@@ -154,21 +154,6 @@
                             <span class="stat-value" id="bestDay">0</span>
                             <span class="stat-label">Melhor Dia</span>
                         </div>
-                    </div>
-                </div>
-
-                <!-- Chart Section -->
-                <div class="chart-section">
-                    <div class="chart-header">
-                        <h2>Palavras por Dia</h2>
-                        <div class="chart-filters">
-                            <button class="filter-btn active" data-range="7">7 dias</button>
-                            <button class="filter-btn" data-range="30">30 dias</button>
-                            <button class="filter-btn" data-range="all">Tudo</button>
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="wordsChart"></canvas>
                     </div>
                 </div>
 
@@ -967,6 +952,13 @@
                 <img src="" alt="" class="user-avatar" id="userAvatarMobile" style="display: none;">
                 <span id="userNameMobile">Usuário</span>
             </div>
+            <form id="formName" class="account-name">
+                <label for="accountName">Meu nome</label>
+                <div>
+                    <input type="text" id="accountName" maxlength="40" required autocomplete="name">
+                    <button type="submit" class="btn-primary btn-sm">Salvar</button>
+                </div>
+            </form>
             <button type="button" class="account-action" id="btnToggleThemeMobile"><i data-lucide="sun-moon"></i> Alternar tema</button>
             <button type="button" class="account-action" id="btnLogoutMobile"><i data-lucide="log-out"></i> Sair da conta</button>
             </div>
