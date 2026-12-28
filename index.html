@@ -18,8 +18,8 @@
     <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
     <link rel="apple-touch-icon" href="icons/icon-512.png">
     
-    <link rel="stylesheet" href="css/styles.css?v=7">
-    <link rel="stylesheet" href="css/fada.css?v=7">
+    <link rel="stylesheet" href="css/styles.css?v=8">
+    <link rel="stylesheet" href="css/fada.css?v=8">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Nunito:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=Lora:ital,wght@0,400;0,500;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -286,7 +286,7 @@
                         <div class="book-records-section">
                             <div class="section-header">
                                 <h3>Histórico de Registros</h3>
-                                <button class="btn-primary btn-sm" id="btnNewRecordBook">+ Registro</button>
+                                <button class="btn-primary btn-sm" id="btnNewRecordBook">+ Novo</button>
                             </div>
                             <div class="records-list" id="bookRecordsList">
                                 <div class="empty-state">
@@ -789,6 +789,10 @@
             </div>
             <form id="formChapter">
                 <input type="hidden" id="chapterId">
+                <div class="form-group quick-book" style="display: none;">
+                    <label for="quickChapterBook">Livro *</label>
+                    <select id="quickChapterBook"></select>
+                </div>
                 <div class="form-group">
                     <label for="chapterType">Tipo</label>
                     <select id="chapterType">
@@ -839,6 +843,21 @@
     </div>
 
     <!-- Modal: Expense -->
+    <div class="modal" id="modalQuick">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Novo registro</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="quick-options">
+                <button type="button" class="quick-option" data-quick="Chapter"><i data-lucide="feather"></i><span>Registrar capítulo</span></button>
+                <button type="button" class="quick-option" data-quick="Expense"><i data-lucide="receipt"></i><span>Registro de gasto</span></button>
+                <button type="button" class="quick-option" data-quick="Royalty"><i data-lucide="coins"></i><span>Registro de royalties</span></button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal" id="modalExpense">
         <div class="modal-overlay"></div>
         <div class="modal-content">
@@ -848,6 +867,10 @@
             </div>
             <form id="formExpense">
                 <input type="hidden" id="expenseId">
+                <div class="form-group quick-book" style="display: none;">
+                    <label for="quickExpenseBook">Livro *</label>
+                    <select id="quickExpenseBook"></select>
+                </div>
                 <div class="form-group">
                     <label for="expenseType">Tipo de Serviço *</label>
                     <select id="expenseType" required>
@@ -904,6 +927,10 @@
             </div>
             <form id="formRoyalty">
                 <input type="hidden" id="royaltyId">
+                <div class="form-group quick-book" style="display: none;">
+                    <label for="quickRoyaltyBook">Livro *</label>
+                    <select id="quickRoyaltyBook"></select>
+                </div>
                 <div class="form-group">
                     <label for="royaltyDate">Data *</label>
                     <input type="date" id="royaltyDate" required>
@@ -981,12 +1008,12 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=7"></script>
-    <script src="js/storage.js?v=7"></script>
-    <script src="js/auth.js?v=7"></script>
-    <script src="js/ui.js?v=7"></script>
-    <script src="js/editor.js?v=7"></script>
-    <script src="js/app.js?v=7"></script>
+    <script src="js/firebase-config.js?v=8"></script>
+    <script src="js/storage.js?v=8"></script>
+    <script src="js/auth.js?v=8"></script>
+    <script src="js/ui.js?v=8"></script>
+    <script src="js/editor.js?v=8"></script>
+    <script src="js/app.js?v=8"></script>
     
     <!-- Service Worker Registration -->
     <script>

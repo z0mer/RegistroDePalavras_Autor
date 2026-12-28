@@ -908,9 +908,12 @@ const App = {
         document.getElementById('btnEditBook').addEventListener('click', () => this.openBookModal(this.currentBookId));
 
         // Record
-        document.getElementById('btnNewRecord').addEventListener('click', () => this.openRecordModal());
-        document.getElementById('btnNewRecordMobile').addEventListener('click', () => this.openRecordModal());
-        document.getElementById('btnNewRecordBook').addEventListener('click', () => this.openRecordModal(this.currentBookId));
+        document.getElementById('btnNewRecord').addEventListener('click', () => this.openQuickMenu());
+        document.getElementById('btnNewRecordMobile').addEventListener('click', () => this.openQuickMenu());
+        document.getElementById('btnNewRecordBook').addEventListener('click', () => this.openQuickMenu(this.currentBookId));
+        document.querySelectorAll('[data-quick]').forEach(button =>
+            button.addEventListener('click', () => this.openQuick(button.dataset.quick)));
+        document.getElementById('quickChapterBook').addEventListener('change', () => this.suggestChapterNumber());
 
         // Character
         document.getElementById('btnAddCharacter').addEventListener('click', () => this.openCharacterModal());
@@ -1159,7 +1162,78 @@ const App = {
             : 'Sem texto na Escrita ainda: este capítulo conta 0 palavras.';
     },
 
+    // ---------- Atalho do botão + ----------
+    openQuickMenu(bookId = null) {
+        this.quickBookId = bookId;
+        this.openModal('modalQuick');
+        lucide.createIcons();
+    },
+
+    openQuick(kind) {
+        // capítulo não se aplica a livro lançado
+        const books = this.books
+            .filter(book => kind !== 'Chapter' || !book.isLaunched)
+            .sort((a, b) => a.title.localeCompare(b.title, 'pt-BR', { sensitivity: 'base' }));
+        if (books.length === 0) {
+            this.showToast(kind === 'Chapter' ? 'Crie um livro não lançado primeiro.' : 'Crie um livro primeiro.', 'error');
+            return;
+        }
+
+        this.closeAllModals();
+        this[`open${kind}Modal`]();
+        this.quickMode = true;
+
+        const select = document.getElementById(`quick${kind}Book`);
+        select.innerHTML = books.map(book => `<option value="${book.id}">${this.escapeHtml(book.title)}</option>`).join('');
+        if (books.some(book => book.id === this.quickBookId)) select.value = this.quickBookId;
+        this.setQuickFields(`modal${kind}`, true);
+        if (kind === 'Chapter') this.suggestChapterNumber();
+    },
+
+    // mostra o campo de livro e, no capítulo, esconde status e palavras
+    setQuickFields(modalId, quick) {
+        const modal = document.getElementById(modalId);
+        modal.querySelector('.quick-book').style.display = quick ? 'block' : 'none';
+        if (modalId !== 'modalChapter') return;
+        ['chapterStatus', 'chapterWordSource'].forEach(id => {
+            document.getElementById(id).closest('.form-group').style.display = quick ? 'none' : 'block';
+        });
+        if (quick) document.getElementById('chapterManualGroup').style.display = 'none';
+    },
+
+    suggestChapterNumber() {
+        const bookId = document.getElementById('quickChapterBook').value;
+        const count = this.allChapters.filter(c => c.bookId === bookId && (!c.type || c.type === 'chapter')).length;
+        document.getElementById('chapterNumber').value = count + 1;
+    },
+
+    async saveQuick(kind, data) {
+        const labels = { Chapter: 'Capítulo registrado!', Expense: 'Gasto registrado!', Royalty: 'Royalty registrado!' };
+        data.bookId = document.getElementById(`quick${kind}Book`).value;
+
+        try {
+            const created = await Storage[`create${kind}`](data);
+            if (kind === 'Chapter') this.allChapters.push(created);
+            this.quickMode = false;
+            this.closeAllModals();
+            this.showToast(labels[kind], 'success');
+
+            // se o livro está aberto, atualiza a tela dele
+            const viewingBook = document.getElementById('bookRecordsList').offsetParent
+                || document.querySelector('.tab-content.active')?.offsetParent;
+            if (viewingBook && data.bookId === this.currentBookId) {
+                const tab = document.querySelector('.tab-btn.active')?.dataset.tab;
+                await this.openBookDetails(data.bookId);
+                document.querySelector(`.tab-btn[data-tab="${tab}"]`)?.click();
+            }
+        } catch (error) {
+            this.showToast('Erro ao salvar. Tente de novo.', 'error');
+        }
+    },
+
     openChapterModal(chapterId = null) {
+        this.quickMode = false;
+        this.setQuickFields('modalChapter', false);
         const form = document.getElementById('formChapter');
         const title = document.getElementById('modalChapterTitle');
         const numberRow = document.getElementById('chapterNumberRow');
@@ -1229,6 +1303,8 @@ const App = {
     editExpense(id) { this.openExpenseModal(id); },
 
     openExpenseModal(expenseId = null) {
+        this.quickMode = false;
+        this.setQuickFields('modalExpense', false);
         const form = document.getElementById('formExpense');
         const title = document.getElementById('modalExpenseTitle');
         const monthGroup = document.getElementById('expenseMonthGroup');
@@ -1272,6 +1348,8 @@ const App = {
     },
 
     openRoyaltyModal(royaltyId = null) {
+        this.quickMode = false;
+        this.setQuickFields('modalRoyalty', false);
         const form = document.getElementById('formRoyalty');
         const title = document.getElementById('modalRoyaltyTitle');
 
@@ -1613,6 +1691,8 @@ const App = {
             manualWords: parseInt(document.getElementById('chapterManualWords').value, 10) || 0
         };
 
+        if (this.quickMode) return this.saveQuick('Chapter', chapterData);
+
         try {
             if (chapterId) {
                 await Storage.updateChapter(chapterId, chapterData);
@@ -1654,6 +1734,8 @@ const App = {
             value: parseFloat(document.getElementById('royaltyValue').value) || 0
         };
 
+        if (this.quickMode) return this.saveQuick('Royalty', royaltyData);
+
         try {
             if (royaltyId) {
                 await Storage.updateRoyalty(royaltyId, royaltyData);
@@ -1691,6 +1773,8 @@ const App = {
         if (expenseType === 'Divulgação' || expenseType === 'Publicidade') {
             expenseData.month = document.getElementById('expenseMonth').value || '';
         }
+
+        if (this.quickMode) return this.saveQuick('Expense', expenseData);
 
         try {
             if (expenseId) {
