@@ -70,9 +70,18 @@ const App = {
         UI.init();
         document.getElementById('btnAccount').addEventListener('click', () => this.openAccount());
         document.getElementById('userName').addEventListener('click', () => this.openAccount());
-        document.getElementById('formName').addEventListener('submit', e => {
+        document.getElementById('formProfile').addEventListener('submit', e => {
             e.preventDefault();
-            this.saveName();
+            this.saveProfile();
+        });
+        const profileFile = document.getElementById('profilePhotoFile');
+        document.getElementById('btnEditProfile').addEventListener('click', () => this.openProfile());
+        document.getElementById('btnProfilePick').addEventListener('click', () => profileFile.click());
+        document.getElementById('btnProfileAdjust').addEventListener('click', () => this.adjustProfilePhoto());
+        document.getElementById('btnProfileRemove').addEventListener('click', () => this.setProfilePhoto(''));
+        profileFile.addEventListener('change', () => {
+            this.pickProfilePhoto(profileFile.files[0]);
+            profileFile.value = '';
         });
         document.getElementById('btnLogoutMobile').addEventListener('click', () => this.handleLogout());
 
@@ -113,23 +122,111 @@ const App = {
         }
     },
 
+    profile: {},
+    profileDraft: null,
+
     openAccount() {
-        document.getElementById('accountName').value = auth.currentUser?.displayName || '';
         this.openModal('modalAccount');
     },
 
-    async saveName() {
+    async loadProfile() {
+        try {
+            this.profile = await Storage.getProfile();
+        } catch (error) {
+            console.error('Erro ao buscar o perfil:', error);
+            this.profile = {};
+        }
+        this.applyProfile();
+    },
+
+    // a foto escolhida no app vale mais que a do e-mail
+    applyProfile() {
+        const photo = this.profile.photo || auth.currentUser?.photoURL || '';
+        ['userAvatar', 'userAvatarMobile'].forEach(id => {
+            const img = document.getElementById(id);
+            img.style.display = photo ? 'block' : 'none';
+            if (photo) img.src = photo;
+        });
+        const button = document.getElementById('btnAccount');
+        button.style.backgroundImage = photo ? `url("${photo}")` : '';
+        button.classList.toggle('has-photo', !!photo);
+    },
+
+    openProfile() {
+        this.closeAllModals();
+        this.profileDraft = {
+            photo: this.profile.photo || '',
+            photoFull: this.profile.photoFull || '',
+            photoCrop: this.profile.photoCrop || null,
+            changed: false
+        };
+        document.getElementById('accountName').value = auth.currentUser?.displayName || '';
+        this.showProfilePhoto();
+        this.openModal('modalProfile');
+        lucide.createIcons();
+    },
+
+    showProfilePhoto() {
+        const own = this.profileDraft.photo;
+        const photo = own || auth.currentUser?.photoURL || '';
+        const preview = document.getElementById('profilePreview');
+        preview.style.backgroundImage = photo ? `url("${photo}")` : '';
+        preview.classList.toggle('has-photo', !!photo);
+        document.getElementById('btnProfileAdjust').style.display = own ? '' : 'none';
+        document.getElementById('btnProfileRemove').style.display = own ? '' : 'none';
+    },
+
+    setProfilePhoto(photo, photoFull = '', photoCrop = null) {
+        this.profileDraft = { photo, photoFull, photoCrop, changed: true };
+        this.showProfilePhoto();
+    },
+
+    async pickProfilePhoto(file) {
+        if (!file) return;
+        try {
+            const canvas = await this.readPhoto(file);
+            const full = canvas.toDataURL('image/jpeg', 0.8);
+            PhotoCrop.open(canvas, null, (photo, crop) => this.setProfilePhoto(photo, full, crop));
+        } catch (error) {
+            console.error('Erro ao ler a foto:', error);
+            this.showToast('Não consegui abrir essa imagem.', 'error');
+        }
+    },
+
+    adjustProfilePhoto() {
+        const { photo, photoFull, photoCrop } = this.profileDraft;
+        const image = new Image();
+        image.onload = () => PhotoCrop.open(image, photoCrop,
+            (result, crop) => this.setProfilePhoto(result, photoFull || photo, crop));
+        image.src = photoFull || photo;
+    },
+
+    async saveProfile() {
         const displayName = document.getElementById('accountName').value.trim();
         if (!displayName) return this.showToast('Escreva um nome.', 'info');
         try {
             await auth.currentUser.updateProfile({ displayName });
             Auth.updateUserInfo(auth.currentUser);
+            this.applyProfile();
             this.renderGreeting();
-            this.showToast('Nome atualizado!', 'success');
         } catch (error) {
             console.error('Erro ao salvar nome:', error);
-            this.showToast('Não consegui salvar o nome.', 'error');
+            return this.showToast('Não consegui salvar o nome.', 'error');
         }
+
+        if (this.profileDraft.changed) {
+            try {
+                const { photo, photoFull, photoCrop } = this.profileDraft;
+                await Storage.saveProfile({ photo, photoFull, photoCrop });
+                this.profile = { photo, photoFull, photoCrop };
+                this.applyProfile();
+            } catch (error) {
+                console.error('Erro ao salvar a foto:', error);
+                return this.showToast('Nome salvo, mas não consegui salvar a foto.', 'error');
+            }
+        }
+        this.closeAllModals();
+        this.showToast('Perfil atualizado!', 'success');
     },
 
     async handleLogout() {
@@ -189,6 +286,8 @@ const App = {
             this.updateDashboard();
             this.renderBooks();
             this.updateBookSelect();
+            await Notes.load();
+            await this.loadProfile();
             
             // Restore last page after data is loaded
             this.restoreLastPage();
@@ -265,6 +364,12 @@ const App = {
                 localStorage.setItem('lastPage', 'bookDetails');
                 localStorage.setItem('lastBookId', this.currentBookId);
             }
+        } else if (page === 'notes') {
+            document.getElementById('notesPage').classList.add('active');
+            Notes.render();
+            window.location.hash = 'notes';
+            localStorage.setItem('lastPage', 'notes');
+            localStorage.removeItem('lastBookId');
         } else if (page === 'comparison') {
             document.getElementById('comparisonPage').classList.add('active');
             this.loadComparisonData();
@@ -283,6 +388,8 @@ const App = {
                 this.navigateTo('dashboard');
             } else if (hash === 'books') {
                 this.navigateTo('books');
+            } else if (hash === 'notes') {
+                this.navigateTo('notes');
             } else if (hash === 'comparison') {
                 this.navigateTo('comparison');
             } else if (hash.startsWith('book/')) {
@@ -302,6 +409,8 @@ const App = {
                 this.openBookDetails(lastBookId);
             } else if (lastPage === 'books') {
                 this.navigateTo('books');
+            } else if (lastPage === 'notes') {
+                this.navigateTo('notes');
             } else if (lastPage === 'comparison') {
                 this.navigateTo('comparison');
             } else {
@@ -370,7 +479,7 @@ const App = {
     },
 
     renderGreeting() {
-        const name = (auth.currentUser?.displayName || '').trim().split(/\s+/)[0];
+        const name = (auth.currentUser?.displayName || '').trim(); // o nome inteiro, como ela escreveu
         document.getElementById('greeting').textContent = name ? `Oii, ${name}!` : 'Oii!';
     },
 
@@ -399,19 +508,25 @@ const App = {
         document.getElementById('btnCoverRemove').style.display = data ? '' : 'none';
     },
 
+    // reduz a imagem escolhida antes de guardar
+    async readPhoto(file) {
+        const image = await createImageBitmap(file);
+        const scale = Math.min(1, 900 / Math.max(image.width, image.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(image.width * scale);
+        canvas.height = Math.round(image.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#e9e0f7';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        return canvas;
+    },
+
     // guarda a foto inteira (reduzida) para poder reajustar depois, e abre o enquadramento
     async pickPhoto(file) {
         if (!file) return;
         try {
-            const image = await createImageBitmap(file);
-            const scale = Math.min(1, 900 / Math.max(image.width, image.height));
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(image.width * scale);
-            canvas.height = Math.round(image.height * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#e9e0f7';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+            const canvas = await this.readPhoto(file);
             const full = canvas.toDataURL('image/jpeg', 0.8);
             PhotoCrop.open(canvas, null, (photo, crop) => this.setPhoto(photo, true, full, crop));
         } catch (error) {
@@ -725,7 +840,7 @@ const App = {
         }
 
         // Disable/enable tabs based on launched status
-        const disabledTabs = ['progress', 'characters', 'summary', 'settings', 'chapters', 'writing'];
+        const disabledTabs = ['progress', 'characters', 'summary', 'settings', 'chapters', 'writing', 'notes'];
         disabledTabs.forEach(tabName => {
             const tabBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
             const tabContent = document.getElementById(`tab${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`);
@@ -751,6 +866,7 @@ const App = {
         this.renderScenarios();
         this.renderChapters();
         this.renderExpenses();
+        Notes.renderBook();
         
         // Render royalties if book is launched
         if (this.currentBook.isLaunched) {

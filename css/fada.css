@@ -881,3 +881,35 @@ body::after {
 #photoCropZoom { -webkit-appearance: none; appearance: none; height: 8px; padding: 0; border: 0; border-radius: 99px; background: #ddd2f5; }
 #photoCropZoom::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; border: 3px solid #fff; background: #9a7fd6; box-shadow: 0 2px 6px rgba(40, 30, 90, 0.35); }
 #photoCropZoom::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #fff; background: #9a7fd6; }
+
+/* ===== Conta no topo ===== */
+#dashboardPage .page-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#dashboardPage .page-header h1 { min-width: 0; overflow-wrap: anywhere; }
+.header-account { display: none; flex-shrink: 0; width: 46px; height: 46px; place-items: center; border-radius: 50%; border: 1px solid var(--card-line); background: var(--bg-tertiary); color: var(--text-primary); cursor: pointer; }
+@media (max-width: 768px) { .header-account { display: grid; } }
+
+/* ===== Ideias ===== */
+.note-new { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 320px; margin-bottom: 16px; }
+.note-filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+.note-chip { flex-shrink: 0; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--card-line); background: var(--bg-secondary); color: var(--text-primary); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.note-chip.active { background: #d9cdf5; color: #1d2b5c; font-weight: 700; }
+.notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 12px; align-items: start; }
+.note-card { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 18px; text-align: left; font: inherit; color: var(--text-primary); border-radius: 24px; border: 1px solid var(--card-line); background: rgba(232, 150, 193, 0.16); cursor: pointer; }
+.note-card.of-book { background: rgba(122, 170, 232, 0.18); }
+.note-card strong { font-family: 'Marcellus', serif; font-weight: 400; font-size: 1.1rem; }
+.note-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.note-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--text-secondary); }
+.note-tag { padding: 4px 10px; border-radius: 999px; background: rgba(170, 142, 222, 0.28); color: var(--text-primary); }
+#formNote textarea { width: 100%; resize: vertical; }
+.note-actions { display: flex; gap: 10px; }
+.note-actions button { flex: 1; justify-content: center; }
+
+/* ===== Perfil ===== */
+.header-account.has-photo { background: center / cover no-repeat; border: 2px solid var(--card-line); }
+.header-account.has-photo svg { display: none; }
+.header-account svg { width: 22px; height: 22px; }
+.profile-photo { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 18px; }
+.profile-photo .photo-preview { width: 120px; height: 120px; }
+.profile-photo-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#formProfile input[type="text"] { width: 100%; }
+.profile-save { width: 100%; justify-content: center; }

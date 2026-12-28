@@ -18,8 +18,8 @@
     <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
     <link rel="apple-touch-icon" href="icons/icon-512.png">
     
-    <link rel="stylesheet" href="css/styles.css?v=24">
-    <link rel="stylesheet" href="css/fada.css?v=24">
+    <link rel="stylesheet" href="css/styles.css?v=26">
+    <link rel="stylesheet" href="css/fada.css?v=26">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Marcellus&family=Nunito:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=Lora:ital,wght@0,400;0,500;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -98,6 +98,10 @@
                     <i data-lucide="library" class="nav-icon"></i>
                     <span class="nav-text">Meus Livros</span>
                 </button>
+                <button class="nav-item" data-page="notes">
+                    <i data-lucide="notebook-pen" class="nav-icon"></i>
+                    <span class="nav-text">Ideias</span>
+                </button>
                 <button class="nav-item" data-page="comparison">
                     <i data-lucide="git-compare" class="nav-icon"></i>
                     <span class="nav-text">Comparação</span>
@@ -123,6 +127,9 @@
             <section class="page active" id="dashboardPage">
                 <header class="page-header">
                     <h1 id="greeting">Oii!</h1>
+                    <button type="button" class="header-account" id="btnAccount" aria-label="Conta">
+                        <i data-lucide="user-round"></i>
+                    </button>
                 </header>
 
                 <div id="nowShelf">
@@ -158,6 +165,17 @@
                         <button class="btn-primary" id="btnNewBookEmpty">Criar Primeiro Livro</button>
                     </div>
                 </div>
+            </section>
+
+            <!-- Ideias -->
+            <section class="page" id="notesPage">
+                <header class="page-header">
+                    <h1>Ideias</h1>
+                    <p class="page-subtitle">Guarde antes que fujam</p>
+                </header>
+                <button type="button" class="btn-primary note-new" id="btnNewNote"><i data-lucide="plus"></i> Nova ideia</button>
+                <div class="note-filters" id="notesFilters"></div>
+                <div class="notes-grid" id="notesList"></div>
             </section>
 
             <!-- Comparison Page -->
@@ -228,6 +246,7 @@
                 <!-- Tabs Navigation -->
                 <div class="tabs-nav">
                     <button class="tab-btn active" data-tab="progress"><i data-lucide="bar-chart-3" class="tab-icon"></i><span class="tab-text">Progresso</span></button>
+                    <button class="tab-btn" data-tab="notes"><i data-lucide="notebook-pen" class="tab-icon"></i><span class="tab-text">Notas</span></button>
                     <button class="tab-btn" data-tab="characters"><i data-lucide="users" class="tab-icon"></i><span class="tab-text">Personagens</span></button>
                     <button class="tab-btn" data-tab="summary"><i data-lucide="file-text" class="tab-icon"></i><span class="tab-text">Resumo</span></button>
                     <button class="tab-btn" data-tab="settings"><i data-lucide="map-pin" class="tab-icon"></i><span class="tab-text">Cenários</span></button>
@@ -270,6 +289,11 @@
                     </div>
 
                     <!-- Characters Tab -->
+                    <div class="tab-content" id="tabNotes">
+                        <button type="button" class="btn-primary note-new" id="btnNewBookNote"><i data-lucide="plus"></i> Nova anotação</button>
+                        <div class="notes-grid" id="bookNotesList"></div>
+                    </div>
+
                     <div class="tab-content" id="tabCharacters">
                         <div class="section-header">
                             <h3>Personagens</h3>
@@ -498,13 +522,13 @@
             <button class="mobile-nav-item mobile-nav-add" id="btnNewRecordMobile">
                 <i data-lucide="plus" class="mobile-nav-icon"></i>
             </button>
+            <button class="mobile-nav-item" data-page="notes">
+                <i data-lucide="notebook-pen" class="mobile-nav-icon"></i>
+                <span class="mobile-nav-text">Ideias</span>
+            </button>
             <button class="mobile-nav-item" data-page="comparison">
                 <i data-lucide="git-compare" class="mobile-nav-icon"></i>
                 <span class="mobile-nav-text">Comparar</span>
-            </button>
-            <button class="mobile-nav-item" id="btnAccount">
-                <i data-lucide="user-round" class="mobile-nav-icon"></i>
-                <span class="mobile-nav-text">Conta</span>
             </button>
         </nav>
     </div>
@@ -880,10 +904,40 @@
                 <button class="modal-close">&times;</button>
             </div>
             <div class="quick-options">
+                <button type="button" class="quick-option" id="btnQuickNote"><i data-lucide="notebook-pen"></i><span>Anotar ideia</span></button>
                 <button type="button" class="quick-option" data-quick="Chapter"><i data-lucide="feather"></i><span>Registrar capítulo</span></button>
                 <button type="button" class="quick-option" data-quick="Expense"><i data-lucide="receipt"></i><span>Registro de gasto</span></button>
                 <button type="button" class="quick-option" data-quick="Royalty"><i data-lucide="coins"></i><span>Registro de royalties</span></button>
             </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modalNote">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalNoteTitle">Nova ideia</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="formNote">
+                <input type="hidden" id="noteId">
+                <div class="form-group">
+                    <label for="noteText">Sua ideia *</label>
+                    <textarea id="noteText" rows="6" placeholder="E se..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="noteTitle">Título (opcional)</label>
+                    <input type="text" id="noteTitle">
+                </div>
+                <div class="form-group">
+                    <label for="noteBook">Guardar em</label>
+                    <select id="noteBook"></select>
+                </div>
+                <div class="note-actions">
+                    <button type="button" class="btn-secondary" id="btnNoteDelete">Excluir</button>
+                    <button type="submit" class="btn-primary">Guardar</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -1017,16 +1071,37 @@
                 <img src="" alt="" class="user-avatar" id="userAvatarMobile" style="display: none;">
                 <span id="userNameMobile">Usuário</span>
             </div>
-            <form id="formName" class="account-name">
-                <label for="accountName">Meu nome</label>
-                <div>
-                    <input type="text" id="accountName" maxlength="40" required autocomplete="name">
-                    <button type="submit" class="btn-primary btn-sm">Salvar</button>
-                </div>
-            </form>
+            <button type="button" class="account-action" id="btnEditProfile"><i data-lucide="user-round-pen"></i> Editar perfil</button>
             <button type="button" class="account-action" id="btnToggleThemeMobile"><i data-lucide="sun-moon"></i> Alternar tema</button>
             <button type="button" class="account-action" id="btnLogoutMobile"><i data-lucide="log-out"></i> Sair da conta</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal: Editar perfil -->
+    <div class="modal" id="modalProfile">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h2>Editar perfil</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="formProfile">
+                <div class="profile-photo">
+                    <div class="photo-preview" id="profilePreview"><i data-lucide="camera"></i></div>
+                    <div class="profile-photo-actions">
+                        <button type="button" class="btn-secondary btn-sm" id="btnProfilePick">Trocar foto</button>
+                        <button type="button" class="btn-secondary btn-sm" id="btnProfileAdjust">Ajustar</button>
+                        <button type="button" class="btn-secondary btn-sm" id="btnProfileRemove">Usar a do e-mail</button>
+                    </div>
+                    <input type="file" id="profilePhotoFile" accept="image/*" hidden>
+                </div>
+                <div class="form-group">
+                    <label for="accountName">Meu nome</label>
+                    <input type="text" id="accountName" maxlength="40" required autocomplete="name">
+                </div>
+                <button type="submit" class="btn-primary profile-save">Salvar</button>
+            </form>
         </div>
     </div>
 
@@ -1050,14 +1125,15 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=24"></script>
-    <script src="js/storage.js?v=24"></script>
-    <script src="js/auth.js?v=24"></script>
-    <script src="js/ui.js?v=24"></script>
-    <script src="js/editor.js?v=24"></script>
-    <script src="js/app.js?v=24"></script>
-    <script src="js/share.js?v=24"></script>
-    <script src="js/crop.js?v=24"></script>
+    <script src="js/firebase-config.js?v=26"></script>
+    <script src="js/storage.js?v=26"></script>
+    <script src="js/auth.js?v=26"></script>
+    <script src="js/ui.js?v=26"></script>
+    <script src="js/editor.js?v=26"></script>
+    <script src="js/app.js?v=26"></script>
+    <script src="js/share.js?v=26"></script>
+    <script src="js/crop.js?v=26"></script>
+    <script src="js/notes.js?v=26"></script>
     
     <!-- Service Worker Registration -->
     <script>

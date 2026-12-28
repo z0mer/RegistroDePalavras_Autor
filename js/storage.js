@@ -272,6 +272,41 @@ const Storage = {
     // SCENARIOS COLLECTION
     // ========================================
 
+    // ---------- perfil (foto escolhida pela autora) ----------
+    async getProfile() {
+        if (!this.userId) return {};
+        const doc = await db.collection('profiles').doc(this.userId).get();
+        return doc.data() || {};
+    },
+
+    async saveProfile(profileData) {
+        if (!this.userId) throw new Error('Usuário não autenticado');
+        await db.collection('profiles').doc(this.userId).set({ ...profileData, userId: this.userId });
+    },
+
+    // ---------- ideias (bloco de notas) ----------
+    async getNotes() {
+        if (!this.userId) return [];
+        const snapshot = await db.collection('notes').where('userId', '==', this.userId).get();
+        return snapshot.docs
+            .map(doc => ({ id: doc.id, ...doc.data() }))
+            .sort((a, b) => b.updatedOn - a.updatedOn);
+    },
+
+    async createNote(noteData) {
+        if (!this.userId) throw new Error('Usuário não autenticado');
+        const docRef = await db.collection('notes').add({ ...noteData, userId: this.userId });
+        return { id: docRef.id, ...noteData };
+    },
+
+    async updateNote(noteId, noteData) {
+        await db.collection('notes').doc(noteId).update(noteData);
+    },
+
+    async deleteNote(noteId) {
+        await db.collection('notes').doc(noteId).delete();
+    },
+
     async getScenariosByBook(bookId) {
         try {
             const snapshot = await db.collection('scenarios')
