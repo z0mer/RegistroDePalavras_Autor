@@ -821,6 +821,18 @@
                         <option value="rewrite">Reescrever</option>
                     </select>
                 </div>
+                <div class="form-group">
+                    <label for="chapterWordSource">Quantidade de palavras</label>
+                    <select id="chapterWordSource">
+                        <option value="text" data-icon="feather">Contar pela tela de Escrita</option>
+                        <option value="manual" data-icon="pencil">Digitar manualmente</option>
+                    </select>
+                    <small class="form-hint" id="chapterWordHint"></small>
+                </div>
+                <div class="form-group" id="chapterManualGroup" style="display: none;">
+                    <label for="chapterManualWords">Palavras</label>
+                    <input type="number" id="chapterManualWords" min="0" inputmode="numeric" placeholder="Ex: 3200">
+                </div>
                 <div class="form-actions">
                     <button type="button" class="btn-close-form modal-close"><i data-lucide="x"></i></button>
                     <button type="submit" class="btn-primary">Salvar Capítulo</button>

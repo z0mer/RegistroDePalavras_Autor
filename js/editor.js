@@ -185,9 +185,17 @@ const Writer = {
 
     setStatus(text) { this.statusEl.textContent = text; },
 
+    countWords(html) {
+        return this.toPlain(html).match(/[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu)?.length || 0;
+    },
+
+    // Palavras do texto do capítulo, incluindo o que ainda está sendo salvo
+    textWords(chapter) {
+        return this.countWords(this.pending.get(chapter.id)?.html ?? chapter.content);
+    },
+
     updateCount() {
-        const text = this.toPlain(this.editor.innerHTML);
-        const words = text.match(/[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu)?.length || 0;
+        const words = this.countWords(this.editor.innerHTML);
         this.countEl.textContent = `${words.toLocaleString('pt-BR')} ${words === 1 ? 'palavra' : 'palavras'}`;
     },
 

@@ -309,6 +309,7 @@ const App = {
                 document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
                 
                 Writer.flush();
+                if (btn.dataset.tab === 'chapters') this.renderChapters();
                 btn.classList.add('active');
                 const tabId = 'tab' + btn.dataset.tab.charAt(0).toUpperCase() + btn.dataset.tab.slice(1);
                 document.getElementById(tabId).classList.add('active');
@@ -732,6 +733,19 @@ const App = {
     // CHAPTERS
     // ========================================
 
+    // Manual, ou contado na Escrita; sem texto, soma os registros diários
+    getChapterWords(chapter, bookRecords) {
+        if (chapter.wordSource === 'manual') {
+            return { words: chapter.manualWords || 0, source: 'manual' };
+        }
+        const written = Writer.textWords(chapter);
+        if (written > 0) return { words: written, source: 'da escrita' };
+        const recorded = bookRecords
+            .filter(r => r.chapterId === chapter.id)
+            .reduce((sum, r) => sum + (r.words || 0), 0);
+        return { words: recorded, source: 'dos registros' };
+    },
+
     renderChapters() {
         const tbody = document.getElementById('chaptersBody');
         const emptyState = document.getElementById('chaptersEmpty');
@@ -745,17 +759,15 @@ const App = {
             return;
         }
 
-        table.style.display = 'table';
+        table.style.display = '';
         emptyState.style.display = 'none';
 
         // Calculate words per chapter from records
         const bookRecords = this.records.filter(r => r.bookId === this.currentBookId);
 
         tbody.innerHTML = this.chapters.map(chapter => {
-            // Sum words for this chapter
-            const chapterRecords = bookRecords.filter(r => r.chapterId === chapter.id);
-            const chapterWords = chapterRecords.reduce((sum, r) => sum + (r.words || 0), 0);
-            
+            const { words, source } = this.getChapterWords(chapter, bookRecords);
+
             // Display name based on type
             const displayNumber = Storage.getChapterDisplayNumber(chapter);
             
@@ -763,7 +775,9 @@ const App = {
                 <tr>
                     <td class="chapter-number">${displayNumber}</td>
                     <td class="chapter-title">${chapter.title ? this.escapeHtml(chapter.title) : '-'}</td>
-                    <td class="chapter-words">${chapterWords > 0 ? Storage.formatWords(chapterWords) : '-'}</td>
+                    <td class="chapter-words">
+                        ${words > 0 ? `${words.toLocaleString('pt-BR')} palavras <small>${source}</small>` : '<small>sem palavras ainda</small>'}
+                    </td>
                     <td class="chapter-status">
                         <span class="status-badge status-${chapter.status}">
                             ${Storage.getStatusIcon(chapter.status)} ${Storage.getStatusLabel(chapter.status)}
@@ -984,6 +998,7 @@ const App = {
 
         // Chapter
         document.getElementById('btnAddChapter').addEventListener('click', () => this.openChapterModal());
+        document.getElementById('chapterWordSource').addEventListener('change', () => this.updateChapterWordFields());
 
         // Royalty
         document.getElementById('btnAddRoyalty').addEventListener('click', () => this.openRoyaltyModal());
@@ -1191,6 +1206,19 @@ const App = {
         this.openModal('modalScenario');
     },
 
+    updateChapterWordFields() {
+        const manual = document.getElementById('chapterWordSource').value === 'manual';
+        const chapter = this.chapters.find(c => c.id === document.getElementById('chapterId').value);
+        const written = chapter ? Writer.textWords(chapter) : 0;
+
+        document.getElementById('chapterManualGroup').style.display = manual ? 'block' : 'none';
+        const hint = document.getElementById('chapterWordHint');
+        hint.style.display = manual ? 'none' : 'block';
+        hint.textContent = written > 0
+            ? `${written.toLocaleString('pt-BR')} palavras na tela de Escrita.`
+            : 'Sem texto na Escrita ainda. Até lá, vale a soma dos registros diários.';
+    },
+
     openChapterModal(chapterId = null) {
         const form = document.getElementById('formChapter');
         const title = document.getElementById('modalChapterTitle');
@@ -1215,6 +1243,8 @@ const App = {
                 document.getElementById('chapterNumber').value = chapter.number || '';
                 document.getElementById('chapterTitle').value = chapter.title || '';
                 document.getElementById('chapterStatus').value = chapter.status;
+                document.getElementById('chapterWordSource').value = chapter.wordSource || 'text';
+                document.getElementById('chapterManualWords').value = chapter.manualWords ?? '';
                 
                 // Show/hide number based on type
                 const isChapter = (chapter.type || 'chapter') === 'chapter';
@@ -1230,6 +1260,7 @@ const App = {
             numberRow.querySelector('div:first-child').style.display = 'block';
         }
 
+        this.updateChapterWordFields();
         this.openModal('modalChapter');
         lucide.createIcons();
     },
@@ -1631,7 +1662,9 @@ const App = {
             type: chapterType,
             number: chapterType === 'chapter' ? parseInt(document.getElementById('chapterNumber').value) || null : null,
             title: document.getElementById('chapterTitle').value.trim(),
-            status: document.getElementById('chapterStatus').value
+            status: document.getElementById('chapterStatus').value,
+            wordSource: document.getElementById('chapterWordSource').value,
+            manualWords: parseInt(document.getElementById('chapterManualWords').value, 10) || 0
         };
 
         try {

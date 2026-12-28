@@ -1,5 +1,5 @@
 // Service Worker for Registro de Palavras PWA
-const CACHE_NAME = 'registro-palavras-v4';
+const CACHE_NAME = 'registro-palavras-v5';
 const urlsToCache = [
   './',
   './index.html',
