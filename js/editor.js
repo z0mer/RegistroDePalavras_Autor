@@ -167,11 +167,18 @@ const Writer = {
         }
 
         this.setStatus(navigator.onLine ? 'Salvando…' : 'Sem internet: guardado neste aparelho');
+        // registra a hora só quando a quantidade de palavras muda
+        const changes = { content };
+        if (job.chapter.wordSource !== 'manual' && this.countWords(job.chapter.content) !== this.countWords(content)) {
+            changes.wordsUpdatedAt = Date.now();
+        }
+
         try {
-            await Storage.updateChapter(id, { content });
-            job.chapter.content = content;
+            await Storage.updateChapter(id, changes);
+            Object.assign(job.chapter, changes);
             job.chapter.savedAt = Date.now();
             job.chapter.updatedAt = undefined;
+            if (changes.wordsUpdatedAt) App.refreshWords();
             // só apaga o rascunho se nada novo foi digitado enquanto salvava
             if (!this.pending.has(id)) {
                 this.clearDraft(id);

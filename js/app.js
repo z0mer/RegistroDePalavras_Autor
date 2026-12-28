@@ -120,6 +120,7 @@ const App = {
         try {
             await auth.currentUser.updateProfile({ displayName });
             Auth.updateUserInfo(auth.currentUser);
+            this.renderGreeting();
             this.showToast('Nome atualizado!', 'success');
         } catch (error) {
             console.error('Erro ao salvar nome:', error);
@@ -230,6 +231,9 @@ const App = {
 
         // Handle browser back/forward buttons
         window.addEventListener('hashchange', () => {
+            // o livro já está aberto: não recarregar, senão a aba volta para o começo
+            const onBook = document.getElementById('bookDetailsPage').classList.contains('active');
+            if (onBook && window.location.hash === `#book/${this.currentBookId}`) return;
             this.restoreLastPage();
         });
     },
@@ -326,21 +330,130 @@ const App = {
     // DASHBOARD
     // ========================================
 
+    // Lista única: capítulo com palavras vale mais que os registros antigos dele
+    feed(bookId = null) {
+        const toTime = value => Date.parse(value) || 0;
+        const covered = new Set();
+        const entries = [];
+
+        this.allChapters.forEach(chapter => {
+            const { words } = this.getChapterWords(chapter);
+            if (!words && !chapter.wordsUpdatedAt) return; // nunca mudou: ficam os registros antigos
+            covered.add(chapter.id);
+            if (!words || !this.books.some(b => b.id === chapter.bookId)) return;
+
+            const lastRecord = Math.max(0, ...this.records.filter(r => r.chapterId === chapter.id).map(r => toTime(r.date)));
+            entries.push({
+                id: chapter.id,
+                bookId: chapter.bookId,
+                chapterId: chapter.id,
+                words,
+                time: chapter.wordsUpdatedAt || lastRecord || chapter.createdAt?.toMillis?.() || 0,
+                fromChapter: true
+            });
+        });
+
+        this.records
+            .filter(record => !covered.has(record.chapterId))
+            .forEach(record => entries.push({ ...record, time: toTime(record.date) }));
+
+        return entries
+            .filter(entry => !bookId || entry.bookId === bookId)
+            .sort((a, b) => b.time - a.time);
+    },
+
+    renderGreeting() {
+        const name = (auth.currentUser?.displayName || '').trim().split(/\s+/)[0];
+        document.getElementById('greeting').textContent = name ? `Oii, ${name}!` : 'Oii!';
+    },
+
+    // A capa é reduzida no aparelho e guardada junto do livro
+    async pickCover(file) {
+        if (!file) return;
+        try {
+            const image = await createImageBitmap(file);
+            const scale = Math.min(1, 480 / image.width, 720 / image.height);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(image.width * scale);
+            canvas.height = Math.round(image.height * scale);
+            canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+            this.setCover(canvas.toDataURL('image/jpeg', 0.8));
+        } catch (error) {
+            console.error('Erro ao ler a capa:', error);
+            this.showToast('Não consegui abrir essa imagem.', 'error');
+        }
+    },
+
+    setCover(data, changed = true) {
+        this.pendingCover = changed ? data : undefined;
+        const preview = document.getElementById('coverPreview');
+        preview.style.backgroundImage = data ? `url("${data}")` : '';
+        preview.classList.toggle('has-cover', !!data);
+        document.getElementById('btnCoverRemove').style.display = data ? '' : 'none';
+    },
+
     updateDashboard() {
-        const totalWords = Storage.calculateTotalWords(this.records);
-        const avgWords = Storage.calculateAverageWords(this.records);
-        const bestDay = Storage.findBestDay(this.records);
+        this.renderGreeting();
+        const entries = this.feed();
+        const perChapter = {};
+        entries.forEach(e => {
+            if (e.chapterId) perChapter[e.chapterId] = (perChapter[e.chapterId] || 0) + (e.words || 0);
+        });
+        const isWritten = c => c.status === 'written' || c.status === 'revised';
 
-        document.getElementById('totalWords').textContent = Storage.formatWords(totalWords);
-        document.getElementById('avgWords').textContent = Storage.formatWords(avgWords);
-        document.getElementById('bestDay').textContent = Storage.formatWords(bestDay);
+        document.getElementById('totalWords').textContent = Storage.calculateTotalWords(entries).toLocaleString('pt-BR');
+        document.getElementById('writtenCount').textContent = this.allChapters.filter(isWritten).length;
+        document.getElementById('longestChapter').textContent = Storage.formatWords(Math.max(0, ...Object.values(perChapter)));
 
+        this.renderNowCard(entries, isWritten);
         this.renderRecentRecords();
+    },
+
+    renderNowCard(entries, isWritten) {
+        const card = document.getElementById('nowCard');
+        const open = this.books.filter(b => !b.isLaunched);
+        const latest = entries.find(e => open.some(b => b.id === e.bookId));
+        const book = open.find(b => b.id === latest?.bookId) || open[0];
+        card.style.display = book ? 'block' : 'none';
+        if (!book) return;
+
+        const chapters = this.allChapters.filter(c => c.bookId === book.id);
+        const done = chapters.filter(isWritten).length;
+        const percent = chapters.length ? Math.round(done / chapters.length * 100) : 0;
+        const cover = document.getElementById('nowCover');
+        cover.style.background = book.cover
+            ? `center / cover no-repeat url("${book.cover}")` : book.color || '#8a63d2';
+        cover.textContent = book.cover ? '' : book.emoji || '';
+        cover.onclick = () => this.openBookModal(book.id);
+        document.getElementById('nowTitle').textContent = book.title;
+        document.getElementById('nowText').textContent = chapters.length
+            ? `${done} de ${chapters.length} capítulos escritos` : 'A primeira página está esperando';
+        document.getElementById('nowFill').style.width = `${Math.max(percent, 8)}%`;
+
+        const next = [...chapters].sort((a, b) => (b.wordsUpdatedAt || 0) - (a.wordsUpdatedAt || 0)
+            || isWritten(a) - isWritten(b) || (a.number || 0) - (b.number || 0))[0];
+        document.getElementById('btnContinue').onclick = async () => {
+            await this.openBookDetails(book.id);
+            if (next) Writer.openChapter(next.id);
+            else document.querySelector('.tab-btn[data-tab="writing"]').click();
+        };
+    },
+
+    // chamado quando a contagem de um capítulo muda
+    refreshWords() {
+        this.updateDashboard();
+        this.renderBooks();
+        if (!this.currentBookId) return;
+        const entries = this.feed(this.currentBookId);
+        document.getElementById('bookTotalWords').textContent = Storage.formatWords(Storage.calculateTotalWords(entries));
+        document.getElementById('bookTotalRecords').textContent = entries.length;
+        this.renderBookRecords();
+        lucide.createIcons();
     },
 
     renderRecentRecords() {
         const container = document.getElementById('recentRecords');
-        const recentRecords = UI.paginate('recent', this.records, container, () => this.renderRecentRecords(), 5);
+        const recentRecords = UI.paginate('recent', this.feed(), container, () => this.renderRecentRecords(), 5);
 
         if (recentRecords.length === 0) {
             container.innerHTML = `
@@ -375,7 +488,9 @@ const App = {
                     </div>
                 </div>
                 <div class="record-words">${record.words.toLocaleString('pt-BR')}<small>palavras</small></div>
-                ${editable ? `<div class="record-actions">
+                ${editable && record.fromChapter ? `<div class="record-actions">
+                    <button class="btn-icon" onclick="App.openChapterModal('${record.id}')" title="Editar capítulo"><i data-lucide="pencil"></i></button>
+                </div>` : editable ? `<div class="record-actions">
                     <button class="btn-icon" onclick="App.editRecord('${record.id}')" title="Editar"><i data-lucide="pencil"></i></button>
                     <button class="btn-icon" onclick="App.deleteRecord('${record.id}')" title="Excluir"><i data-lucide="trash-2"></i></button>
                 </div>` : ''}
@@ -408,34 +523,23 @@ const App = {
         );
 
         container.innerHTML = sortedBooks.map(book => {
-            const bookRecords = this.records.filter(r => r.bookId === book.id);
-            const totalWords = Storage.calculateTotalWords(bookRecords);
-            const launchedBadge = book.isLaunched
-                ? '<span class="launched-badge"><i data-lucide="book-check"></i>Lançado</span>' : '';
-            const cardStats = book.isLaunched ? '' : `
-                        <div class="book-card-stats">
-                            <div class="stat">
-                                <span>${Storage.formatWords(totalWords)}</span>
-                                <span>palavras</span>
-                            </div>
-                            <div class="stat">
-                                <span>${bookRecords.length}</span>
-                                <span>registros</span>
-                            </div>
-                        </div>`;
+            const launched = book.isLaunched
+                ? '<span class="launched-badge">Lançado</span>' : '';
+            const title = this.escapeHtml(book.title);
+            const art = book.cover
+                ? `<img class="book-cover-img" src="${book.cover}" alt="${title}">`
+                : `<div class="book-placeholder">
+                        <span class="book-placeholder-title">${title}</span>
+                        <span class="book-emoji">${book.emoji || '📖'}</span>
+                    </div>`;
 
             return `
-                <div class="book-card" onclick="App.openBookDetails('${book.id}')">
-                    <div class="book-cover" style="background: linear-gradient(135deg, ${book.color} 0%, ${this.darkenColor(book.color)} 100%)">
-                        <span class="book-emoji">${book.emoji || '📖'}</span>
-                        ${launchedBadge}
+                <button type="button" class="book-card" onclick="App.openBookDetails('${book.id}')" aria-label="${title}">
+                    <div class="book-cover" style="background: linear-gradient(160deg, ${book.color} 0%, ${this.darkenColor(book.color)} 100%)">
+                        ${art}
+                        ${launched}
                     </div>
-                    <div class="book-card-content">
-                        <h3>${this.escapeHtml(book.title)}</h3>
-                        <p class="book-author">por ${this.escapeHtml(book.author)}</p>
-                        ${cardStats}
-                    </div>
-                </div>
+                </button>
             `;
         }).join('');
         lucide.createIcons();
@@ -464,8 +568,8 @@ const App = {
         const writtenChapters = this.chapters.filter(c => c.status === 'written' || c.status === 'revised').length;
         
         // Update stats
-        document.getElementById('bookTotalWords').textContent = Storage.formatWords(Storage.calculateTotalWords(bookRecords));
-        document.getElementById('bookTotalRecords').textContent = bookRecords.length;
+        document.getElementById('bookTotalWords').textContent = Storage.formatWords(Storage.calculateTotalWords(this.feed(bookId)));
+        document.getElementById('bookTotalRecords').textContent = this.feed(bookId).length;
         document.getElementById('bookWrittenChapters').textContent = writtenChapters;
 
         // Show/hide royalties tab based on book launched status
@@ -525,8 +629,9 @@ const App = {
         lucide.createIcons();
     },
 
-    renderBookRecords(records) {
+    renderBookRecords() {
         const container = document.getElementById('bookRecordsList');
+        const records = this.feed(this.currentBookId);
 
         if (records.length === 0) {
             container.innerHTML = `<div class="empty-state"><p>Nenhum registro para este livro.</p></div>`;
@@ -675,8 +780,7 @@ const App = {
         this.allChapters = this.allChapters
             .filter(c => c.bookId !== this.currentBookId)
             .concat(this.chapters);
-        this.renderRecentRecords();
-        this.renderBookRecords(this.records.filter(r => r.bookId === this.currentBookId));
+        this.refreshWords();
 
         if (this.chapters.length === 0) {
             table.style.display = 'none';
@@ -903,6 +1007,12 @@ const App = {
 
     setupModals() {
         // Book
+        document.getElementById('btnCoverPick').addEventListener('click', () => document.getElementById('bookCoverFile').click());
+        document.getElementById('btnCoverRemove').addEventListener('click', () => this.setCover(''));
+        document.getElementById('bookCoverFile').addEventListener('change', e => {
+            this.pickCover(e.target.files[0]);
+            e.target.value = '';
+        });
         document.getElementById('btnNewBook').addEventListener('click', () => this.openBookModal());
         document.getElementById('btnNewBookEmpty')?.addEventListener('click', () => this.openBookModal());
         document.getElementById('btnEditBook').addEventListener('click', () => this.openBookModal(this.currentBookId));
@@ -996,6 +1106,7 @@ const App = {
             document.getElementById('bookEmoji').value = '📖';
         }
 
+        this.setCover(this.books.find(b => b.id === bookId)?.cover || '', false);
         UI.setColor(document.getElementById('bookColor').value);
         this.openModal('modalNewBook');
         lucide.createIcons();
@@ -1543,6 +1654,8 @@ const App = {
             isLaunched: document.getElementById('bookLaunched').checked
         };
 
+        if (this.pendingCover !== undefined) bookData.cover = this.pendingCover;
+
         try {
             if (bookId) {
                 await Storage.updateBook(bookId, bookData);
@@ -1554,7 +1667,9 @@ const App = {
 
             this.closeAllModals();
             await this.loadData();
-            if (bookId) this.openBookDetails(bookId);
+            if (bookId && document.getElementById('bookDetailsPage').classList.contains('active')) {
+                this.openBookDetails(bookId);
+            }
         } catch (error) {
             this.showToast('Erro ao salvar livro.', 'error');
         }
@@ -1690,6 +1805,11 @@ const App = {
             wordSource: document.getElementById('chapterWordSource').value,
             manualWords: parseInt(document.getElementById('chapterManualWords').value, 10) || 0
         };
+
+        const before = this.chapters.find(c => c.id === chapterId);
+        const wordsBefore = before ? this.getChapterWords(before).words : 0;
+        const wordsAfter = this.getChapterWords({ ...before, ...chapterData, id: chapterId }).words;
+        if (!this.quickMode && wordsBefore !== wordsAfter) chapterData.wordsUpdatedAt = Date.now();
 
         if (this.quickMode) return this.saveQuick('Chapter', chapterData);
 
@@ -1857,9 +1977,9 @@ const App = {
             return `
                 <div class="comparison-book-card">
                     <div class="book-header">
-                        <div class="book-emoji" style="background: ${book.color}20;">
-                            ${book.emoji || '📖'}
-                        </div>
+                        ${book.cover
+                            ? `<img class="mini-cover" src="${book.cover}" alt="">`
+                            : `<div class="book-emoji" style="background: ${book.color}20;">${book.emoji || '📖'}</div>`}
                         <div class="book-info">
                             <h3>${this.escapeHtml(book.title)}</h3>
                             <p>${book.royalties.length} registros</p>
