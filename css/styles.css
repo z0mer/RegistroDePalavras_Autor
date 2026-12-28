@@ -36,7 +36,7 @@ html {
 }
 
 body {
-  font-family: "Comfortaa", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: "Nunito", -apple-system, BlinkMacSystemFont, sans-serif;
   background: var(--bg-primary);
   color: var(--text-primary);
   min-height: 100vh;
@@ -75,7 +75,7 @@ svg[data-lucide] {
   margin-bottom: 16px;
 }
 .login-logo h1 {
-  font-family: "Comfortaa", Georgia, serif;
+  font-family: "Nunito", Georgia, serif;
   font-size: 2rem;
   margin-bottom: 8px;
   color: var(--text-primary);
@@ -253,7 +253,7 @@ svg[data-lucide] {
 }
 
 .logo-text {
-  font-family: "Comfortaa", Georgia, serif;
+  font-family: "Nunito", Georgia, serif;
   font-size: 1.25rem;
   font-weight: 600;
   color: var(--text-primary);
@@ -400,7 +400,7 @@ svg[data-lucide] {
   gap: 16px;
 }
 .page-header h1 {
-  font-family: "Comfortaa", Georgia, serif;
+  font-family: "Nunito", Georgia, serif;
   font-size: 2rem;
   font-weight: 600;
   color: var(--text-primary);
@@ -719,7 +719,7 @@ svg[data-lucide] {
   padding: 20px;
 }
 .book-card-content h3 {
-  font-family: "Comfortaa", Georgia, serif;
+  font-family: "Nunito", Georgia, serif;
   font-size: 1.15rem;
   font-weight: 600;
   margin-bottom: 4px;
@@ -791,7 +791,7 @@ svg[data-lucide] {
   min-width: 0;
 }
 .book-header-info h1 {
-  font-family: "Comfortaa", Georgia, serif;
+  font-family: "Nunito", Georgia, serif;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

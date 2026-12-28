@@ -519,17 +519,25 @@ const Storage = {
         }
     },
 
+    getExpenseTypeIcon(type) {
+        const icons = {
+            'Brindes': 'gift', 'Capa': 'book', 'Diagramação': 'ruler', 'Divulgação': 'megaphone',
+            'Feed': 'smartphone', 'Ilustração': 'palette', 'Publicidade': 'rocket', 'Revisão': 'pen-line'
+        };
+        return icons[type] || 'tag';
+    },
+
     // Expense type colors helper
     getExpenseTypeColor(type) {
         const colors = {
-            'Brindes': '#8bc34a',
-            'Capa': '#00bcd4',
-            'Diagramação': '#3f51b5',
-            'Divulgação': '#4caf50',
-            'Feed': '#607d8b',
-            'Ilustração': '#e91e63',
-            'Publicidade': '#ff9800',
-            'Revisão': '#9c27b0'
+            'Brindes': '#2ec4c6',
+            'Capa': '#4a90e2',
+            'Diagramação': '#6c7ee1',
+            'Divulgação': '#35a7d8',
+            'Feed': '#5f8fb4',
+            'Ilustração': '#e778ac',
+            'Publicidade': '#3b6fc4',
+            'Revisão': '#9b7fd4'
         };
         return colors[type] || '#888888';
     },

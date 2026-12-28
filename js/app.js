@@ -27,6 +27,8 @@ const App = {
     async init() {
         console.log('🚀 Inicializando aplicação...');
         
+        Chart.defaults.font.family = 'Nunito, sans-serif';
+
         // Load saved theme first (before auth check)
         this.loadTheme();
         
@@ -68,6 +70,9 @@ const App = {
         this.setupChartFilters();
         this.setupTabs();
         Writer.init();
+        UI.init();
+        document.getElementById('btnAccount').addEventListener('click', () => this.openModal('modalAccount'));
+        document.getElementById('btnLogoutMobile').addEventListener('click', () => this.handleLogout());
 
         await this.loadData();
         this.initCharts();
@@ -130,6 +135,8 @@ const App = {
     },
     
     updateThemeIcon(theme) {
+        document.querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', theme === 'dark' ? '#0b1a33' : '#eef6ff');
         const iconElement = document.querySelector('#btnToggleTheme i');
         const iconElementMobile = document.querySelector('#btnToggleThemeMobile i');
         const iconName = theme === 'dark' ? 'moon' : 'sun';
@@ -327,7 +334,7 @@ const App = {
             return `
                 <div class="record-item" data-id="${record.id}">
                     <div class="record-info">
-                        <div class="record-color" style="background: ${book?.color || '#a78bfa'}"></div>
+                        <div class="record-color" style="background: ${book?.color || '#5b9cf0'}"></div>
                         <div class="record-details">
                             <h4>${this.escapeHtml(book?.title || 'Livro removido')}</h4>
                             <p>${Storage.formatDate(record.date)}${record.notes ? ' • ' + this.escapeHtml(record.notes) : ''}</p>
@@ -369,12 +376,12 @@ const App = {
                 datasets: [{
                     label: 'Palavras',
                     data: [],
-                    borderColor: '#a78bfa',
-                    backgroundColor: 'rgba(244, 143, 196, 0.16)',
+                    borderColor: '#5b9cf0',
+                    backgroundColor: 'rgba(94, 214, 205, 0.18)',
                     borderWidth: 3,
                     fill: true,
                     tension: 0.4,
-                    pointBackgroundColor: '#a78bfa',
+                    pointBackgroundColor: '#5b9cf0',
                     pointBorderColor: '#fff',
                     pointBorderWidth: 2,
                     pointRadius: 4,
@@ -388,9 +395,9 @@ const App = {
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: '#2b2150',
+                        backgroundColor: '#132a52',
                         titleColor: '#f8fafc',
-                        bodyColor: '#94a3b8',
+                        bodyColor: '#7f97bd',
                         borderColor: 'rgba(255, 255, 255, 0.1)',
                         borderWidth: 1,
                         padding: 12,
@@ -402,12 +409,12 @@ const App = {
                 },
                 scales: {
                     x: {
-                        grid: { color: 'rgba(148, 120, 200, 0.14)', drawBorder: false },
+                        grid: { color: 'rgba(110, 160, 220, 0.16)', drawBorder: false },
                         ticks: { color: '#64748b', font: { size: 11 } }
                     },
                     y: {
                         beginAtZero: true,
-                        grid: { color: 'rgba(148, 120, 200, 0.14)', drawBorder: false },
+                        grid: { color: 'rgba(110, 160, 220, 0.16)', drawBorder: false },
                         ticks: { color: '#64748b', font: { size: 11 }, callback: (v) => Storage.formatWords(v) }
                     }
                 }
@@ -473,12 +480,12 @@ const App = {
                 datasets: [{
                     label: 'Palavras',
                     data: [],
-                    borderColor: '#a78bfa',
-                    backgroundColor: 'rgba(244, 143, 196, 0.16)',
+                    borderColor: '#5b9cf0',
+                    backgroundColor: 'rgba(94, 214, 205, 0.18)',
                     borderWidth: 3,
                     fill: true,
                     tension: 0.4,
-                    pointBackgroundColor: '#a78bfa',
+                    pointBackgroundColor: '#5b9cf0',
                     pointBorderColor: '#fff',
                     pointBorderWidth: 2,
                     pointRadius: 4
@@ -489,8 +496,8 @@ const App = {
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { grid: { color: 'rgba(148, 120, 200, 0.14)' }, ticks: { color: '#64748b' } },
-                    y: { beginAtZero: true, grid: { color: 'rgba(148, 120, 200, 0.14)' }, ticks: { color: '#64748b', callback: (v) => Storage.formatWords(v) } }
+                    x: { grid: { color: 'rgba(110, 160, 220, 0.16)' }, ticks: { color: '#64748b' } },
+                    y: { beginAtZero: true, grid: { color: 'rgba(110, 160, 220, 0.16)' }, ticks: { color: '#64748b', callback: (v) => Storage.formatWords(v) } }
                 }
             }
         });
@@ -604,7 +611,7 @@ const App = {
         }
 
         // Disable/enable tabs based on launched status
-        const disabledTabs = ['progress', 'characters', 'summary', 'settings', 'chapters'];
+        const disabledTabs = ['progress', 'characters', 'summary', 'settings'];
         disabledTabs.forEach(tabName => {
             const tabBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
             const tabContent = document.getElementById(`tab${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`);
@@ -618,6 +625,10 @@ const App = {
                 }
             }
         });
+
+        UI.pages = {};
+        document.getElementById('expensesTypeFilter').value = 'all';
+        document.getElementById('royaltiesMonthFilter').value = 'all';
 
         // Render all tabs
         this.renderBookRecords(bookRecords);
@@ -675,7 +686,7 @@ const App = {
             return `
                 <div class="record-item" data-id="${record.id}">
                     <div class="record-info">
-                        <div class="record-color" style="background: ${this.currentBook?.color || '#a78bfa'}"></div>
+                        <div class="record-color" style="background: ${this.currentBook?.color || '#5b9cf0'}"></div>
                         <div class="record-details">
                             <h4>${Storage.formatDate(record.date)}</h4>
                             <p>${this.escapeHtml(subtitle || 'Sem capítulo')}</p>
@@ -894,7 +905,7 @@ const App = {
         // Setup filter change listener (only once)
         if (!filterSelect.hasAttribute('data-listener')) {
             filterSelect.setAttribute('data-listener', 'true');
-            filterSelect.addEventListener('change', () => this.renderRoyalties());
+            filterSelect.addEventListener('change', () => { UI.pages.royalties = 1; this.renderRoyalties(); });
         }
 
         // Filter royalties based on selection
@@ -916,6 +927,8 @@ const App = {
         document.getElementById('royaltiesTotalOrders').textContent = totalOrders.toLocaleString('pt-BR');
         document.getElementById('royaltiesTotalValue').textContent = `R$ ${totalValue.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+        const pageItems = UI.paginate('royalties', filteredRoyalties, table.parentElement, () => this.renderRoyalties());
+
         if (filteredRoyalties.length === 0) {
             table.style.display = 'none';
             emptyState.style.display = 'block';
@@ -925,17 +938,17 @@ const App = {
         table.style.display = 'table';
         emptyState.style.display = 'none';
 
-        tbody.innerHTML = filteredRoyalties.map(royalty => {
+        tbody.innerHTML = pageItems.map(royalty => {
             const formattedDate = new Date(royalty.date + 'T00:00:00').toLocaleDateString('pt-BR');
             const formattedValue = `R$ ${(royalty.value || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
             return `
                 <tr>
-                    <td class="royalty-date">${formattedDate}</td>
-                    <td class="royalty-kenps">${(royalty.kenps || 0).toLocaleString('pt-BR')}</td>
-                    <td class="royalty-orders">${royalty.orders || 0}</td>
-                    <td class="royalty-value">${formattedValue}</td>
-                    <td class="royalty-actions">
+                    <td class="royalty-date" data-label="Data">${formattedDate}</td>
+                    <td class="royalty-kenps" data-label="KENPs">${(royalty.kenps || 0).toLocaleString('pt-BR')}</td>
+                    <td class="royalty-orders" data-label="Pedidos">${royalty.orders || 0}</td>
+                    <td class="royalty-value" data-label="Valor">${formattedValue}</td>
+                    <td class="royalty-actions" data-label="">
                         <button class="btn-icon" onclick="App.editRoyalty('${royalty.id}')" title="Editar">
                             <i data-lucide="pencil"></i>
                         </button>
@@ -958,7 +971,7 @@ const App = {
         // Setup filter change listener (only once)
         if (!filterSelect.hasAttribute('data-listener')) {
             filterSelect.setAttribute('data-listener', 'true');
-            filterSelect.addEventListener('change', () => this.renderExpenses());
+            filterSelect.addEventListener('change', () => { UI.pages.expenses = 1; this.renderExpenses(); });
         }
 
         // Filter expenses based on type selection
@@ -986,6 +999,8 @@ const App = {
         document.getElementById('expensesPaidValue').textContent = `R$ ${paidValue.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
         document.getElementById('expensesPendingValue').textContent = `R$ ${pendingValue.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+        const pageItems = UI.paginate('expenses', filteredExpenses, table.parentElement, () => this.renderExpenses());
+
         if (filteredExpenses.length === 0) {
             table.style.display = 'none';
             emptyState.style.display = 'block';
@@ -995,7 +1010,7 @@ const App = {
         table.style.display = 'table';
         emptyState.style.display = 'none';
 
-        tbody.innerHTML = filteredExpenses.map(expense => {
+        tbody.innerHTML = pageItems.map(expense => {
             const typeColor = Storage.getExpenseTypeColor(expense.type);
             const formattedValue = `R$ ${(expense.value || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             const paidPercent = expense.paidPercent || 0;
@@ -1012,7 +1027,7 @@ const App = {
             return `
                 <tr>
                     <td class="expense-type" data-label="Tipo">
-                        <span class="expense-type-badge" style="background: ${typeColor}">${expense.type}</span>
+                        <span class="expense-type-badge" style="--tipo: ${typeColor}"><i data-lucide="${Storage.getExpenseTypeIcon(expense.type)}"></i>${this.escapeHtml(expense.type || '-')}</span>
                     </td>
                     <td class="expense-item" data-label="Item">${itemDisplay}</td>
                     <td class="expense-professional" data-label="Profissional">${this.escapeHtml(expense.professional || '-')}</td>
@@ -1124,11 +1139,11 @@ const App = {
             }
         } else {
             title.textContent = 'Novo Livro';
-            document.querySelectorAll('#formBook .color-option').forEach((btn, i) => btn.classList.toggle('active', i === 0));
-            document.getElementById('bookColor').value = '#a78bfa';
+                        document.getElementById('bookColor').value = '#6ea8fe';
             document.getElementById('bookEmoji').value = '📖';
         }
 
+        UI.setColor(document.getElementById('bookColor').value);
         this.openModal('modalNewBook');
         lucide.createIcons();
     },
@@ -1821,7 +1836,7 @@ const App = {
         if (launchedBooks.length === 0) {
             document.getElementById('comparisonSummary').innerHTML = `
                 <div class="empty-state">
-                    <span class="empty-icon">📊</span>
+                    <i data-lucide="bar-chart-3" class="empty-icon"></i>
                     <p>Nenhum livro lançado com royalties registrados.</p>
                 </div>
             `;
@@ -1829,6 +1844,7 @@ const App = {
                 this.comparisonChart.destroy();
                 this.comparisonChart = null;
             }
+            lucide.createIcons();
             return;
         }
 
@@ -1854,7 +1870,7 @@ const App = {
         if (booksWithRoyalties.length === 0) {
             container.innerHTML = `
                 <div class="empty-state">
-                    <span class="empty-icon">📊</span>
+                    <i data-lucide="bar-chart-3" class="empty-icon"></i>
                     <p>Nenhum livro lançado com royalties registrados.</p>
                 </div>
             `;
@@ -1887,7 +1903,7 @@ const App = {
                             <span class="label">Pedidos</span>
                         </div>
                         <div class="stat">
-                            <span class="value">R$ ${totalValue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                            <span class="value">R$ ${totalValue.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                             <span class="label">Total</span>
                         </div>
                     </div>
@@ -1939,7 +1955,7 @@ const App = {
                 return 0;
             });
 
-            const bookColor = book.color || '#a78bfa';
+            const bookColor = book.color || '#5b9cf0';
 
             return {
                 label: book.title,
@@ -1956,7 +1972,8 @@ const App = {
             this.comparisonChart.destroy();
         }
 
-        const typeLabels = { kenps: 'KENPs Lidas', orders: 'Pedidos', value: 'Valor (R$)' };
+        const typeLabels = { kenps: 'KENPs lidas', orders: 'Pedidos', value: 'Valor (R$)' };
+        document.getElementById('comparisonTitle').textContent = `${typeLabels[type]} por mês`;
 
         this.comparisonChart = new Chart(ctx, {
             type: 'bar',
@@ -1966,26 +1983,20 @@ const App = {
                 maintainAspectRatio: false,
                 plugins: {
                     legend: {
-                        display: true,
-                        position: 'top',
-                        labels: { color: '#94a3b8' }
-                    },
-                    title: {
-                        display: true,
-                        text: `Comparação de ${typeLabels[type]} por Mês`,
-                        color: '#94a3b8',
-                        font: { size: 16 }
+                        position: 'bottom',
+                        labels: { color: '#7f97bd', usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 14 }
                     }
                 },
+                datasets: { bar: { borderRadius: 8, maxBarThickness: 22 } },
                 scales: {
                     x: {
-                        ticks: { color: '#94a3b8' },
-                        grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                        ticks: { color: '#7f97bd' },
+                        grid: { color: 'rgba(110, 160, 220, 0.14)' }
                     },
                     y: {
                         beginAtZero: true,
-                        ticks: { color: '#94a3b8' },
-                        grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                        ticks: { color: '#7f97bd' },
+                        grid: { color: 'rgba(110, 160, 220, 0.14)' }
                     }
                 }
             }
@@ -1998,17 +2009,18 @@ const App = {
 
     showToast(message, type = 'info') {
         const container = document.getElementById('toastContainer');
-        const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+        const icons = { success: 'sparkles', error: 'circle-alert', info: 'info' };
 
         const toast = document.createElement('div');
         toast.className = `toast ${type}`;
         toast.innerHTML = `
-            <span class="toast-icon">${icons[type]}</span>
+            <span class="toast-icon"><i data-lucide="${icons[type]}"></i></span>
             <span class="toast-message">${message}</span>
             <button class="toast-close" onclick="this.parentElement.remove()">×</button>
         `;
 
         container.appendChild(toast);
+        lucide.createIcons();
         setTimeout(() => toast.remove(), 4000);
     },
 

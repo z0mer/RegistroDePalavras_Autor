@@ -6,7 +6,7 @@
     <title>Registro de Palavras</title>
     
     <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#c9b6f7">
+    <meta name="theme-color" content="#eef6ff">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Registro">
@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="css/fada.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,700&family=Parisienne&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Nunito:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=Lora:ital,wght@0,400;0,500;0,700;1,400;1,700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
@@ -30,10 +30,41 @@
     <!-- Login Screen -->
     <div class="login-screen" id="loginScreen">
         <div class="login-container">
+            <div class="login-art" aria-hidden="true">
+                <svg viewBox="0 0 320 340" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#0d1f45"/>
+                            <stop offset="0.55" stop-color="#2c5f9e"/>
+                            <stop offset="0.82" stop-color="#7cc4d8"/>
+                            <stop offset="1" stop-color="#f4c4dc"/>
+                        </linearGradient>
+                        <mask id="crescent">
+                            <circle cx="208" cy="92" r="44" fill="#fff"/>
+                            <circle cx="228" cy="78" r="40" fill="#000"/>
+                        </mask>
+                    </defs>
+                    <rect width="320" height="340" fill="url(#sky)"/>
+                    <circle cx="208" cy="92" r="44" fill="#fdf4e3" mask="url(#crescent)"/>
+                    <g stroke="#cfe6ff" stroke-width="0.7" fill="none" opacity="0.6">
+                        <path d="M52 74 L84 100 L74 136 L112 156"/>
+                        <path d="M236 166 L266 146 L290 178"/>
+                    </g>
+                    <g fill="#fff">
+                        <circle cx="52" cy="74" r="2.2"/><circle cx="84" cy="100" r="1.6"/><circle cx="74" cy="136" r="2"/>
+                        <circle cx="112" cy="156" r="1.6"/><circle cx="236" cy="166" r="1.8"/><circle cx="266" cy="146" r="2.2"/>
+                        <circle cx="290" cy="178" r="1.5"/><circle cx="130" cy="52" r="1.2"/><circle cx="34" cy="182" r="1.2"/>
+                        <circle cx="272" cy="56" r="1.4"/><circle cx="160" cy="130" r="1"/>
+                        <path d="M140 92 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z"/>
+                    </g>
+                    <path d="M0 258 Q40 240 80 258 T160 258 T240 258 T320 258 V340 H0Z" fill="#8fdcd4" opacity="0.75"/>
+                    <path d="M0 282 Q40 264 80 282 T160 282 T240 282 T320 282 V340 H0Z" fill="#4f9fca"/>
+                    <path d="M0 306 Q40 290 80 306 T160 306 T240 306 T320 306 V340 H0Z" fill="#1f4b82"/>
+                </svg>
+            </div>
             <div class="login-logo">
-                <div class="login-ornament" aria-hidden="true">✦ ☾ ✦</div>
                 <h1>Registro de Palavras</h1>
-                <p>Onde as suas histórias ganham asas</p>
+                <p>Onde as suas histórias encontram a lua</p>
             </div>
             <button class="btn-google" id="btnGoogleLogin">
                 <svg viewBox="0 0 24 24" width="24" height="24">
@@ -146,7 +177,7 @@
                     <h2>Registros Recentes</h2>
                     <div class="records-list" id="recentRecords">
                         <div class="empty-state">
-                            <span class="empty-icon">📝</span>
+                            <i data-lucide="notebook-pen" class="empty-icon"></i>
                             <p>Nenhum registro ainda. Comece a escrever!</p>
                         </div>
                     </div>
@@ -164,7 +195,7 @@
 
                 <div class="books-grid" id="booksGrid">
                     <div class="empty-state">
-                        <span class="empty-icon">📚</span>
+                        <i data-lucide="library" class="empty-icon"></i>
                         <p>Nenhum livro cadastrado ainda.</p>
                         <button class="btn-primary" id="btnNewBookEmpty">Criar Primeiro Livro</button>
                     </div>
@@ -201,12 +232,15 @@
 
                 <div class="comparison-content">
                     <div class="comparison-chart-container">
-                        <canvas id="comparisonChart"></canvas>
+                        <h3 id="comparisonTitle">Desempenho por mês</h3>
+                        <div class="comparison-canvas">
+                            <canvas id="comparisonChart"></canvas>
+                        </div>
                     </div>
                     
                     <div class="comparison-summary" id="comparisonSummary">
                         <div class="empty-state">
-                            <span class="empty-icon">📊</span>
+                            <i data-lucide="bar-chart-3" class="empty-icon"></i>
                             <p>Nenhum livro lançado com royalties registrados.</p>
                         </div>
                     </div>
@@ -292,7 +326,7 @@
                         </div>
                         <div class="characters-grid" id="charactersGrid">
                             <div class="empty-state">
-                                <span class="empty-icon">👥</span>
+                                <i data-lucide="users" class="empty-icon"></i>
                                 <p>Nenhum personagem cadastrado.</p>
                             </div>
                         </div>
@@ -306,7 +340,7 @@
                         </div>
                         <div class="summary-content" id="summaryContent">
                             <div class="empty-state">
-                                <span class="empty-icon">📝</span>
+                                <i data-lucide="notebook-pen" class="empty-icon"></i>
                                 <p>Nenhum resumo adicionado.</p>
                                 <button class="btn-primary" id="btnAddSummary">Adicionar Resumo</button>
                             </div>
@@ -321,7 +355,7 @@
                         </div>
                         <div class="scenarios-list" id="scenariosList">
                             <div class="empty-state">
-                                <span class="empty-icon">🌍</span>
+                                <i data-lucide="map" class="empty-icon"></i>
                                 <p>Nenhum cenário cadastrado.</p>
                             </div>
                         </div>
@@ -348,7 +382,7 @@
                                 </tbody>
                             </table>
                             <div class="empty-state" id="chaptersEmpty">
-                                <span class="empty-icon">📖</span>
+                                <i data-lucide="book-open" class="empty-icon"></i>
                                 <p>Nenhum capítulo cadastrado.</p>
                             </div>
                         </div>
@@ -361,23 +395,23 @@
                             <button class="btn-primary btn-sm" id="btnWriterNew">+ Capítulo</button>
                         </div>
                         <div class="empty-state" id="writerEmpty">
-                            <span class="empty-icon">🪶</span>
+                            <i data-lucide="feather" class="empty-icon"></i>
                             <p>Crie um capítulo para começar a escrever.</p>
                         </div>
                         <div id="writerArea">
                             <select id="writerChapter" class="writer-select" aria-label="Capítulo"></select>
                             <div class="writer-paper">
                                 <div class="writer-toolbar" id="writerToolbar">
-                                    <button type="button" data-cmd="bold" title="Negrito"><b>N</b></button>
-                                    <button type="button" data-cmd="italic" title="Itálico"><i>I</i></button>
-                                    <button type="button" data-cmd="underline" title="Sublinhado"><u>S</u></button>
-                                    <button type="button" data-cmd="h2" title="Título">T</button>
-                                    <button type="button" data-cmd="justifyCenter" title="Centralizar">≡</button>
-                                    <button type="button" data-cmd="justifyLeft" title="Alinhar à esquerda">⫷</button>
-                                    <button type="button" data-cmd="quote" title="Citação">❝</button>
-                                    <button type="button" data-cmd="scene" title="Separador de cena">✦</button>
-                                    <button type="button" data-cmd="undo" title="Desfazer">↶</button>
-                                    <button type="button" data-cmd="redo" title="Refazer">↷</button>
+                                    <button type="button" data-cmd="bold" title="Negrito"><i data-lucide="bold"></i></button>
+                                    <button type="button" data-cmd="italic" title="Itálico"><i data-lucide="italic"></i></button>
+                                    <button type="button" data-cmd="underline" title="Sublinhado"><i data-lucide="underline"></i></button>
+                                    <button type="button" data-cmd="h2" title="Título"><i data-lucide="heading"></i></button>
+                                    <button type="button" data-cmd="justifyCenter" title="Centralizar"><i data-lucide="align-center"></i></button>
+                                    <button type="button" data-cmd="justifyLeft" title="Alinhar à esquerda"><i data-lucide="align-left"></i></button>
+                                    <button type="button" data-cmd="quote" title="Citação"><i data-lucide="quote"></i></button>
+                                    <button type="button" data-cmd="scene" title="Separador de cena"><i data-lucide="sparkles"></i></button>
+                                    <button type="button" data-cmd="undo" title="Desfazer"><i data-lucide="undo-2"></i></button>
+                                    <button type="button" data-cmd="redo" title="Refazer"><i data-lucide="redo-2"></i></button>
                                 </div>
                                 <div class="writer-editor" id="writerEditor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Era uma vez…"></div>
                                 <div class="writer-footer">
@@ -414,14 +448,14 @@
                             <label>Filtrar por:</label>
                             <select id="expensesTypeFilter">
                                 <option value="all">Todos os tipos</option>
-                                <option value="Brindes">🎁 Brindes</option>
-                                <option value="Capa">📕 Capa</option>
-                                <option value="Diagramação">📐 Diagramação</option>
-                                <option value="Divulgação">📢 Divulgação</option>
-                                <option value="Feed">📱 Feed</option>
-                                <option value="Ilustração">🎨 Ilustração</option>
-                                <option value="Publicidade">📣 Publicidade</option>
-                                <option value="Revisão">📝 Revisão</option>
+                                <option value="Brindes" data-icon="gift">Brindes</option>
+                                <option value="Capa" data-icon="book">Capa</option>
+                                <option value="Diagramação" data-icon="ruler">Diagramação</option>
+                                <option value="Divulgação" data-icon="megaphone">Divulgação</option>
+                                <option value="Feed" data-icon="smartphone">Feed</option>
+                                <option value="Ilustração" data-icon="palette">Ilustração</option>
+                                <option value="Publicidade" data-icon="rocket">Publicidade</option>
+                                <option value="Revisão" data-icon="pen-line">Revisão</option>
                             </select>
                         </div>
                         <div class="section-header">
@@ -444,7 +478,7 @@
                                 </tbody>
                             </table>
                             <div class="empty-state" id="expensesEmpty">
-                                <span class="empty-icon">💸</span>
+                                <i data-lucide="receipt" class="empty-icon"></i>
                                 <p>Nenhum gasto registrado.</p>
                             </div>
                         </div>
@@ -491,7 +525,7 @@
                                 </tbody>
                             </table>
                             <div class="empty-state" id="royaltiesEmpty">
-                                <span class="empty-icon">💰</span>
+                                <i data-lucide="coins" class="empty-icon"></i>
                                 <p>Nenhum registro de royalties.</p>
                             </div>
                         </div>
@@ -517,9 +551,9 @@
                 <i data-lucide="git-compare" class="mobile-nav-icon"></i>
                 <span class="mobile-nav-text">Comparar</span>
             </button>
-            <button class="mobile-nav-item" id="btnToggleThemeMobile">
-                <i data-lucide="moon" class="mobile-nav-icon" id="themeIconMobile"></i>
-                <span class="mobile-nav-text">Tema</span>
+            <button class="mobile-nav-item" id="btnAccount">
+                <i data-lucide="user-round" class="mobile-nav-icon"></i>
+                <span class="mobile-nav-text">Conta</span>
             </button>
         </nav>
     </div>
@@ -549,24 +583,31 @@
                 <div class="form-group">
                     <label for="bookColor">Cor do Livro</label>
                     <div class="color-picker">
-                        <button type="button" class="color-option active" data-color="#a78bfa" style="background: #a78bfa"></button>
-                        <button type="button" class="color-option" data-color="#c4b5fd" style="background: #c4b5fd"></button>
-                        <button type="button" class="color-option" data-color="#f49ac1" style="background: #f49ac1"></button>
-                        <button type="button" class="color-option" data-color="#f9a8d4" style="background: #f9a8d4"></button>
-                        <button type="button" class="color-option" data-color="#e879b9" style="background: #e879b9"></button>
-                        <button type="button" class="color-option" data-color="#d8b4fe" style="background: #d8b4fe"></button>
-                        <button type="button" class="color-option" data-color="#8b5cf6" style="background: #8b5cf6"></button>
-                        <button type="button" class="color-option" data-color="#818cf8" style="background: #818cf8"></button>
-                        <button type="button" class="color-option" data-color="#84b6f4" style="background: #84b6f4"></button>
-                        <button type="button" class="color-option" data-color="#7dd3fc" style="background: #7dd3fc"></button>
-                        <button type="button" class="color-option" data-color="#5eead4" style="background: #5eead4"></button>
-                        <button type="button" class="color-option" data-color="#2dd4bf" style="background: #2dd4bf"></button>
-                        <button type="button" class="color-option" data-color="#6ee7d8" style="background: #6ee7d8"></button>
-                        <button type="button" class="color-option" data-color="#a5b4fc" style="background: #a5b4fc"></button>
-                        <button type="button" class="color-option" data-color="#6d5bd0" style="background: #6d5bd0"></button>
-                        <button type="button" class="color-option" data-color="#fbcfe8" style="background: #fbcfe8"></button>
+                        <button type="button" class="color-option" data-color="#6ea8fe" style="background: #6ea8fe" aria-label="Cor #6ea8fe"></button>
+                        <button type="button" class="color-option" data-color="#1e4e9d" style="background: #1e4e9d" aria-label="Cor #1e4e9d"></button>
+                        <button type="button" class="color-option" data-color="#2ec4c6" style="background: #2ec4c6" aria-label="Cor #2ec4c6"></button>
+                        <button type="button" class="color-option" data-color="#8fe3d6" style="background: #8fe3d6" aria-label="Cor #8fe3d6"></button>
+                        <button type="button" class="color-option" data-color="#f48fc0" style="background: #f48fc0" aria-label="Cor #f48fc0"></button>
+                        <button type="button" class="color-option" data-color="#f8c8dc" style="background: #f8c8dc" aria-label="Cor #f8c8dc"></button>
+                        <button type="button" class="color-option" data-color="#a78bfa" style="background: #a78bfa" aria-label="Cor #a78bfa"></button>
+                        <button type="button" class="color-option" data-color="#e5484d" style="background: #e5484d" aria-label="Cor #e5484d"></button>
+                        <button type="button" class="color-option" data-color="#f2762e" style="background: #f2762e" aria-label="Cor #f2762e"></button>
+                        <button type="button" class="color-option" data-color="#f2c230" style="background: #f2c230" aria-label="Cor #f2c230"></button>
+                        <button type="button" class="color-option" data-color="#3fa66a" style="background: #3fa66a" aria-label="Cor #3fa66a"></button>
+                        <button type="button" class="color-option" data-color="#7a1f3d" style="background: #7a1f3d" aria-label="Cor #7a1f3d"></button>
+                        <button type="button" class="color-option" data-color="#1c1c28" style="background: #1c1c28" aria-label="Cor #1c1c28"></button>
+                        <button type="button" class="color-option" data-color="#f6f1e7" style="background: #f6f1e7" aria-label="Cor #f6f1e7"></button>
                     </div>
-                    <input type="hidden" id="bookColor" value="#a78bfa">
+                    <div class="color-custom">
+                        <div class="color-custom-head">
+                            <span id="colorPreview" class="color-preview"></span>
+                            <input type="text" id="colorHex" maxlength="7" aria-label="Código da cor" spellcheck="false">
+                        </div>
+                        <label>Matiz<input type="range" id="colorHue" min="0" max="360"></label>
+                        <label>Intensidade<input type="range" id="colorSat" min="0" max="100"></label>
+                        <label>Claridade<input type="range" id="colorLight" min="0" max="100"></label>
+                    </div>
+                    <input type="hidden" id="bookColor" value="#6ea8fe">
                 </div>
                 <div class="form-group">
                     <label class="toggle-label">
@@ -817,14 +858,14 @@
                     <label for="expenseType">Tipo de Serviço *</label>
                     <select id="expenseType" required>
                         <option value="">Selecione...</option>
-                        <option value="Brindes">🎁 Brindes</option>
-                        <option value="Capa">📕 Capa</option>
-                        <option value="Diagramação">📐 Diagramação</option>
-                        <option value="Divulgação">📢 Divulgação</option>
-                        <option value="Feed">📱 Feed</option>
-                        <option value="Ilustração">🎨 Ilustração</option>
-                        <option value="Publicidade">📣 Publicidade</option>
-                        <option value="Revisão">📝 Revisão</option>
+                        <option value="Brindes" data-icon="gift">Brindes</option>
+                        <option value="Capa" data-icon="book">Capa</option>
+                        <option value="Diagramação" data-icon="ruler">Diagramação</option>
+                        <option value="Divulgação" data-icon="megaphone">Divulgação</option>
+                        <option value="Feed" data-icon="smartphone">Feed</option>
+                        <option value="Ilustração" data-icon="palette">Ilustração</option>
+                        <option value="Publicidade" data-icon="rocket">Publicidade</option>
+                        <option value="Revisão" data-icon="pen-line">Revisão</option>
                     </select>
                 </div>
                 <div class="form-group" id="expenseMonthGroup" style="display: none;">
@@ -913,6 +954,25 @@
         </div>
     </div>
 
+    <!-- Modal: Conta -->
+    <div class="modal" id="modalAccount">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h2>Minha conta</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="account-body">
+            <div class="account-user">
+                <img src="" alt="" class="user-avatar" id="userAvatarMobile" style="display: none;">
+                <span id="userNameMobile">Usuário</span>
+            </div>
+            <button type="button" class="account-action" id="btnToggleThemeMobile"><i data-lucide="sun-moon"></i> Alternar tema</button>
+            <button type="button" class="account-action" id="btnLogoutMobile"><i data-lucide="log-out"></i> Sair da conta</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notifications -->
     <div class="toast-container" id="toastContainer"></div>
 
@@ -923,6 +983,7 @@
     <script src="js/firebase-config.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
     <script src="js/editor.js"></script>
     <script src="js/app.js"></script>
     
