@@ -441,6 +441,8 @@ const App = {
             el.onclick = () => this.openBookModal(el.dataset.book));
         carousel.querySelectorAll('[data-continue]').forEach(el =>
             el.onclick = () => this.continueWriting(el.dataset.continue));
+        carousel.querySelectorAll('[data-share]').forEach(el =>
+            el.onclick = () => Share.open(el.dataset.share));
         document.querySelectorAll('#nowDots button').forEach(dot =>
             dot.onclick = () => { this.selectBook(dot.dataset.book); this.positionShelf(true); });
         carousel.onscroll = () => {
@@ -502,7 +504,10 @@ const App = {
                     </div>
                 </div>
                 ${this.nowStats(book.id)}
-                <button type="button" class="btn-primary" data-continue="${book.id}">Continuar escrevendo</button>
+                <div class="now-actions">
+                    <button type="button" class="btn-primary" data-continue="${book.id}">Continuar escrevendo</button>
+                    <button type="button" class="now-share" data-share="${book.id}" aria-label="Compartilhar"><i data-lucide="share-2"></i></button>
+                </div>
             </article>
         `;
     },

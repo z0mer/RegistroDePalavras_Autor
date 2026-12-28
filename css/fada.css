@@ -802,3 +802,20 @@ body::after {
 .now-stats span { font-size: 0.68rem; opacity: 0.8; white-space: nowrap; }
 .now-carousel .btn-primary { position: relative; z-index: 1; margin-top: auto; }
 .now-carousel .now-stats { margin-bottom: 16px; }
+
+/* compartilhar */
+.now-actions { display: flex; gap: 10px; width: 100%; margin-top: auto; position: relative; z-index: 1; }
+.now-actions .btn-primary { flex: 1; min-width: 0; justify-content: center; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.now-share { flex-shrink: 0; width: 46px; height: 46px; padding: 0; align-self: center; display: grid; place-items: center; border-radius: 50%; cursor: pointer; background: transparent; color: #f6c0da; border: 1px solid rgba(246, 192, 218, 0.75); }
+.now-share svg { width: 20px; height: 20px; }
+#shareCanvas { display: block; width: auto; max-width: 100%; height: 40vh; margin: 0 auto; border-radius: 16px; }
+#modalShare .modal-content { padding-bottom: 20px; }
+.share-label { font: 400 0.95rem 'Marcellus', serif; margin: 14px 20px 8px; }
+.share-backgrounds, .share-toggles { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px; }
+.share-backgrounds button { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--card-line); cursor: pointer; color: inherit; }
+.share-backgrounds .share-text { background: var(--card-bg); font: 700 0.7rem 'Nunito', sans-serif; }
+.share-backgrounds button.active { outline: 3px solid var(--rosa); outline-offset: 2px; }
+.share-toggles input { position: absolute; opacity: 0; pointer-events: none; }
+.share-toggles span { display: block; padding: 8px 14px; border-radius: 30px; border: 1px solid var(--card-line); cursor: pointer; font-size: 0.85rem; opacity: 0.6; }
+.share-toggles input:checked + span { opacity: 1; font-weight: 800; color: var(--ink); background: linear-gradient(120deg, var(--roxo), var(--azul) 55%, var(--rosa)); }
+#btnShareSave { display: flex; justify-content: center; width: calc(100% - 40px); margin: 18px 20px 0; }

@@ -18,8 +18,8 @@
     <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
     <link rel="apple-touch-icon" href="icons/icon-512.png">
     
-    <link rel="stylesheet" href="css/styles.css?v=18">
-    <link rel="stylesheet" href="css/fada.css?v=18">
+    <link rel="stylesheet" href="css/styles.css?v=19">
+    <link rel="stylesheet" href="css/fada.css?v=19">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Nunito:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=Lora:ital,wght@0,400;0,500;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -832,6 +832,35 @@
     </div>
 
     <!-- Modal: Expense -->
+    <div class="modal" id="modalShare">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Compartilhar</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <canvas id="shareCanvas" width="1080" height="1920"></canvas>
+            <p class="share-label">Fundo</p>
+            <div class="share-backgrounds">
+                <button type="button" data-bg="noite" aria-label="Noite" style="background: linear-gradient(#6a5bb8, #171c45)"></button>
+                <button type="button" data-bg="aurora" aria-label="Aurora" style="background: linear-gradient(#f7c5dd, #5e63b8)"></button>
+                <button type="button" data-bg="oceano" aria-label="Oceano" style="background: linear-gradient(#6fa8ee, #2a1f63)"></button>
+                <button type="button" data-bg="rosa" aria-label="Rosa" style="background: linear-gradient(#f29ac8, #3d2a6e)"></button>
+                <button type="button" data-bg="capa" class="share-text">Capa</button>
+                <button type="button" data-bg="foto" class="share-text">Foto</button>
+                <input type="file" id="sharePhoto" accept="image/*" hidden>
+            </div>
+            <p class="share-label">O que mostrar</p>
+            <div class="share-toggles">
+                <label><input type="checkbox" data-show="cover" checked><span>Capa</span></label>
+                <label><input type="checkbox" data-show="title" checked><span>Título</span></label>
+                <label><input type="checkbox" data-show="words" checked><span>Palavras</span></label>
+                <label><input type="checkbox" data-show="chapters" checked><span>Capítulos</span></label>
+            </div>
+            <button type="button" class="btn-primary" id="btnShareSave">Salvar imagem</button>
+        </div>
+    </div>
+
     <div class="modal" id="modalQuick">
         <div class="modal-overlay"></div>
         <div class="modal-content">
@@ -997,12 +1026,13 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=18"></script>
-    <script src="js/storage.js?v=18"></script>
-    <script src="js/auth.js?v=18"></script>
-    <script src="js/ui.js?v=18"></script>
-    <script src="js/editor.js?v=18"></script>
-    <script src="js/app.js?v=18"></script>
+    <script src="js/firebase-config.js?v=19"></script>
+    <script src="js/storage.js?v=19"></script>
+    <script src="js/auth.js?v=19"></script>
+    <script src="js/ui.js?v=19"></script>
+    <script src="js/editor.js?v=19"></script>
+    <script src="js/app.js?v=19"></script>
+    <script src="js/share.js?v=19"></script>
     
     <!-- Service Worker Registration -->
     <script>

@@ -1,11 +1,12 @@
 // Service Worker for Registro de Palavras PWA
-const CACHE_NAME = 'registro-palavras-v18';
+const CACHE_NAME = 'registro-palavras-v19';
 const urlsToCache = [
   './',
   './index.html',
   './css/styles.css',
   './css/fada.css',
   './js/app.js',
+  './js/share.js',
   './js/ui.js',
   './js/editor.js',
   './js/storage.js',
