@@ -1,5 +1,5 @@
 // Service Worker for Registro de Palavras PWA
-const CACHE_NAME = 'registro-palavras-v6';
+const CACHE_NAME = 'registro-palavras-v7';
 const urlsToCache = [
   './',
   './index.html',
@@ -19,7 +19,7 @@ self.addEventListener('install', event => {
     caches.open(CACHE_NAME)
       .then(cache => {
         console.log('Cache aberto');
-        return cache.addAll(urlsToCache);
+        return cache.addAll(urlsToCache.map(url => new Request(url, { cache: 'reload' })));
       })
       .catch(err => {
         console.log('Erro no cache:', err);
@@ -54,7 +54,8 @@ self.addEventListener('fetch', event => {
   if (event.request.url.includes('gstatic.com')) return;
 
   event.respondWith(
-    fetch(event.request)
+    // 'no-cache' sempre confere com o servidor: evita misturar tela antiga com código novo
+    fetch(event.request, { cache: 'no-cache' })
       .then(response => {
         // Clone the response
         const responseClone = response.clone();

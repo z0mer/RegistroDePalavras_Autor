@@ -353,12 +353,12 @@ const App = {
             return;
         }
 
-        container.innerHTML = recentRecords.map(record => this.recordCard(record, this.allChapters)).join('');
+        container.innerHTML = recentRecords.map(record => this.recordCard(record, this.allChapters, false)).join('');
         lucide.createIcons();
     },
 
     // Nome do livro, capítulo, status e palavras
-    recordCard(record, chapters) {
+    recordCard(record, chapters, editable = true) {
         const book = this.books.find(b => b.id === record.bookId);
         const chapter = chapters.find(c => c.id === record.chapterId);
         const status = chapter?.status
@@ -375,10 +375,10 @@ const App = {
                     </div>
                 </div>
                 <div class="record-words">${record.words.toLocaleString('pt-BR')}<small>palavras</small></div>
-                <div class="record-actions">
+                ${editable ? `<div class="record-actions">
                     <button class="btn-icon" onclick="App.editRecord('${record.id}')" title="Editar"><i data-lucide="pencil"></i></button>
                     <button class="btn-icon" onclick="App.deleteRecord('${record.id}')" title="Excluir"><i data-lucide="trash-2"></i></button>
-                </div>
+                </div>` : ''}
             </div>
         `;
     },
@@ -658,16 +658,11 @@ const App = {
     // ========================================
 
     // Manual, ou contado na Escrita; sem texto, soma os registros diários
-    getChapterWords(chapter, bookRecords) {
+    getChapterWords(chapter) {
         if (chapter.wordSource === 'manual') {
             return { words: chapter.manualWords || 0, source: 'manual' };
         }
-        const written = Writer.textWords(chapter);
-        if (written > 0) return { words: written, source: 'da escrita' };
-        const recorded = bookRecords
-            .filter(r => r.chapterId === chapter.id)
-            .reduce((sum, r) => sum + (r.words || 0), 0);
-        return { words: recorded, source: 'dos registros' };
+        return { words: Writer.textWords(chapter), source: 'da escrita' };
     },
 
     renderChapters() {
@@ -696,7 +691,7 @@ const App = {
         const bookRecords = this.records.filter(r => r.bookId === this.currentBookId);
 
         tbody.innerHTML = this.chapters.map(chapter => {
-            const { words, source } = this.getChapterWords(chapter, bookRecords);
+            const { words, source } = this.getChapterWords(chapter);
 
             // Display name based on type
             const displayNumber = Storage.getChapterDisplayNumber(chapter);
@@ -1053,7 +1048,9 @@ const App = {
     updateRecordStatus() {
         const id = document.getElementById('recordChapter').value;
         const chapter = this.recordChapters.find(c => c.id === id);
-        document.getElementById('recordStatusGroup').style.display = chapter ? 'block' : 'none';
+        const group = document.getElementById('recordStatusGroup');
+        if (!group) return;
+        group.style.display = chapter ? 'block' : 'none';
         if (chapter) document.getElementById('recordStatus').value = chapter.status || 'writing';
     },
 
@@ -1159,7 +1156,7 @@ const App = {
         hint.style.display = manual ? 'none' : 'block';
         hint.textContent = written > 0
             ? `${written.toLocaleString('pt-BR')} palavras na tela de Escrita.`
-            : 'Sem texto na Escrita ainda. Até lá, vale a soma dos registros diários.';
+            : 'Sem texto na Escrita ainda: este capítulo conta 0 palavras.';
     },
 
     openChapterModal(chapterId = null) {
@@ -1510,8 +1507,8 @@ const App = {
             }
             // o status pertence ao capítulo
             const chapter = this.recordChapters.find(c => c.id === recordData.chapterId);
-            const status = document.getElementById('recordStatus').value;
-            if (chapter && chapter.status !== status) {
+            const status = document.getElementById('recordStatus')?.value;
+            if (chapter && status && chapter.status !== status) {
                 await Storage.updateChapter(chapter.id, { status });
             }
             this.closeAllModals();
