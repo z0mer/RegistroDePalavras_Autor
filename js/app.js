@@ -56,7 +56,6 @@ const App = {
         console.log('📱 Inicializando interface...');
         
         // Setup theme toggle
-        document.getElementById('btnToggleTheme')?.addEventListener('click', () => this.toggleTheme());
         document.getElementById('btnToggleThemeMobile')?.addEventListener('click', () => this.toggleTheme());
         
         // Setup logout
@@ -163,13 +162,9 @@ const App = {
     updateThemeIcon(theme) {
         document.querySelector('meta[name="theme-color"]')
             ?.setAttribute('content', theme === 'dark' ? '#0b1a33' : '#eef6ff');
-        const iconElement = document.querySelector('#btnToggleTheme i');
         const iconElementMobile = document.querySelector('#btnToggleThemeMobile i');
         const iconName = theme === 'dark' ? 'moon' : 'sun';
         
-        if (iconElement) {
-            iconElement.setAttribute('data-lucide', iconName);
-        }
         if (iconElementMobile) {
             iconElementMobile.setAttribute('data-lucide', iconName);
         }
@@ -404,6 +399,32 @@ const App = {
         document.getElementById('btnCoverRemove').style.display = data ? '' : 'none';
     },
 
+    // recorta a foto do personagem em um quadrado, puxando um pouco para o topo (rosto)
+    async pickPhoto(file) {
+        if (!file) return;
+        try {
+            const image = await createImageBitmap(file);
+            const side = Math.min(image.width, image.height);
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = Math.min(400, side);
+            canvas.getContext('2d').drawImage(image,
+                (image.width - side) / 2, (image.height - side) / 4, side, side,
+                0, 0, canvas.width, canvas.height);
+            this.setPhoto(canvas.toDataURL('image/jpeg', 0.8));
+        } catch (error) {
+            console.error('Erro ao ler a foto:', error);
+            this.showToast('Não consegui abrir essa imagem.', 'error');
+        }
+    },
+
+    setPhoto(data, changed = true) {
+        this.pendingPhoto = changed ? data : undefined;
+        const preview = document.getElementById('photoPreview');
+        preview.style.backgroundImage = data ? `url("${data}")` : '';
+        preview.classList.toggle('has-photo', !!data);
+        document.getElementById('btnPhotoRemove').style.display = data ? '' : 'none';
+    },
+
     updateDashboard() {
         this.renderGreeting();
         this.renderShelf();
@@ -563,7 +584,7 @@ const App = {
 
     renderRecentRecords() {
         const container = document.getElementById('recentRecords');
-        const recentRecords = UI.paginate('recent', this.feed(), container, () => this.renderRecentRecords(), 5);
+        const recentRecords = UI.paginate('recent', this.feed(), container, () => this.renderRecentRecords(), this.isWide() ? 10 : 5);
 
         if (recentRecords.length === 0) {
             container.innerHTML = `
@@ -739,16 +760,27 @@ const App = {
         lucide.createIcons();
     },
 
+    isWide() {
+        return window.matchMedia('(min-width: 769px)').matches;
+    },
+
     renderBookRecords() {
         const container = document.getElementById('bookRecordsList');
         const records = this.feed(this.currentBookId);
+
+        // no computador/tablet: 10 por página; no celular segue a lista inteira
+        const pageItems = UI.paginate('history-' + this.currentBookId, records, container,
+            () => this.renderBookRecords(), this.isWide() ? 10 : records.length || 1);
+        container.parentNode.querySelectorAll('.pager[data-key^="history-"]').forEach(pager => {
+            if (pager.dataset.key !== 'history-' + this.currentBookId) pager.remove();
+        });
 
         if (records.length === 0) {
             container.innerHTML = `<div class="empty-state"><p>Nenhum registro para este livro.</p></div>`;
             return;
         }
 
-        container.innerHTML = records.map(record => this.recordCard(record, this.chapters)).join('');
+        container.innerHTML = pageItems.map(record => this.recordCard(record, this.chapters)).join('');
         lucide.createIcons();
     },
 
@@ -771,10 +803,10 @@ const App = {
         }
 
         container.innerHTML = this.characters.map(char => `
-            <div class="character-card" data-id="${char.id}">
+            <div class="character-card tipo-${char.type || 'principal'}" data-id="${char.id}">
                 <div class="character-header">
                     <div class="character-avatar">
-                        ${char.emoji || '👤'}
+                        ${char.photo ? `<img src="${char.photo}" alt="">` : char.emoji || '👤'}
                     </div>
                     <div class="character-info">
                         <h4>${this.escapeHtml(char.name)}</h4>
@@ -1116,6 +1148,13 @@ const App = {
     // ========================================
 
     setupModals() {
+        document.getElementById('btnPhotoPick').addEventListener('click', () => document.getElementById('characterPhotoFile').click());
+        document.getElementById('btnPhotoRemove').addEventListener('click', () => this.setPhoto(''));
+        document.getElementById('characterPhotoFile').addEventListener('change', e => {
+            this.pickPhoto(e.target.files[0]);
+            e.target.value = '';
+        });
+
         // Book
         document.getElementById('btnCoverPick').addEventListener('click', () => document.getElementById('bookCoverFile').click());
         document.getElementById('btnCoverRemove').addEventListener('click', () => this.setCover(''));
@@ -1317,6 +1356,7 @@ const App = {
         document.getElementById('characterId').value = '';
         document.getElementById('characterEmoji').value = '👤';
         document.getElementById('characterType').value = 'principal';
+        this.setPhoto('', false);
 
         if (characterId) {
             const char = this.characters.find(c => c.id === characterId);
@@ -1334,6 +1374,7 @@ const App = {
                 document.getElementById('characterPersonality').value = char.personality || '';
                 document.getElementById('characterQualities').value = char.qualities || '';
                 document.getElementById('characterFlaws').value = char.flaws || '';
+                this.setPhoto(char.photo || '', false);
             }
         } else {
             title.textContent = 'Novo Personagem';
@@ -1839,11 +1880,14 @@ const App = {
             flaws: document.getElementById('characterFlaws').value.trim()
         };
 
+        // só mexe na foto se ela foi trocada ou removida
+        if (this.pendingPhoto !== undefined) characterData.photo = this.pendingPhoto;
+
         try {
             if (characterId) {
                 await Storage.updateCharacter(characterId, characterData);
                 const index = this.characters.findIndex(c => c.id === characterId);
-                if (index !== -1) this.characters[index] = { id: characterId, ...characterData };
+                if (index !== -1) this.characters[index] = { ...this.characters[index], ...characterData };
                 this.showToast('Personagem atualizado!', 'success');
             } else {
                 const newChar = await Storage.createCharacter(characterData);

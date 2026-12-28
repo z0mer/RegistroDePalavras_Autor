@@ -1354,6 +1354,14 @@ svg[data-lucide] {
 }
 
 @media (max-width: 768px) {
+  .status-badge {
+    padding: 4px 8px;
+    font-size: 0.7rem;
+    gap: 4px;
+  }
+}
+/* tabelas viram cartões também no tablet, por causa do menu lateral */
+@media (max-width: 1200px) {
   .chapters-table th, .chapters-table td {
     padding: 10px 8px;
     font-size: 0.85rem;
@@ -1380,11 +1388,6 @@ svg[data-lucide] {
   .chapters-table .chapter-actions .btn-icon {
     width: 30px;
     height: 30px;
-  }
-  .status-badge {
-    padding: 4px 8px;
-    font-size: 0.7rem;
-    gap: 4px;
   }
 }
 .comparison-filters {
@@ -1643,7 +1646,8 @@ svg[data-lucide] {
   color: var(--icon-color);
 }
 
-@media (max-width: 768px) {
+/* tabelas viram cartões também no tablet, por causa do menu lateral */
+@media (max-width: 1200px) {
   .royalties-table th, .royalties-table td {
     padding: 10px 8px;
     font-size: 0.85rem;
@@ -1822,7 +1826,8 @@ svg[data-lucide] {
   color: var(--icon-color);
 }
 
-@media (max-width: 768px) {
+/* tabelas viram cartões também no tablet, por causa do menu lateral */
+@media (max-width: 1200px) {
   .expenses-table {
     display: block;
   }
