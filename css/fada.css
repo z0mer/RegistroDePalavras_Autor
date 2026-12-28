@@ -443,3 +443,9 @@ html, body, .app { max-width: 100%; overflow-x: clip; }
     .chapters-table .chapter-actions { grid-area: actions; display: flex; gap: 6px; width: auto; white-space: nowrap; }
     .chapters-table .chapter-actions .btn-icon { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin: 0; }
 }
+
+/* ===== Registros ===== */
+.record-details p { overflow-wrap: anywhere; }
+.record-details .status-badge { margin-top: 6px; padding: 3px 10px; font-size: 0.72rem; }
+.record-words { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+.record-words small { font-size: 0.68rem; font-weight: 500; color: var(--text-muted); }

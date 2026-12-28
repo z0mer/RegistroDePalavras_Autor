@@ -334,6 +334,14 @@ const Storage = {
     // CHAPTERS COLLECTION
     // ========================================
 
+    async getAllChapters() {
+        if (!this.userId) throw new Error('Usuário não autenticado');
+        const snapshot = await db.collection('chapters')
+            .where('userId', '==', this.userId)
+            .get();
+        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    },
+
     async getChaptersByBook(bookId) {
         try {
             const snapshot = await db.collection('chapters')

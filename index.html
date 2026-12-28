@@ -283,18 +283,11 @@
                             </div>
                         </div>
 
-                        <div class="book-chart-section">
+                        <div class="book-records-section">
                             <div class="section-header">
-                                <h3>Progresso de Escrita</h3>
+                                <h3>Histórico de Registros</h3>
                                 <button class="btn-primary btn-sm" id="btnNewRecordBook">+ Registro</button>
                             </div>
-                            <div class="chart-container">
-                                <canvas id="bookChart"></canvas>
-                            </div>
-                        </div>
-
-                        <div class="book-records-section">
-                            <h3>Histórico de Registros</h3>
                             <div class="records-list" id="bookRecordsList">
                                 <div class="empty-state">
                                     <p>Nenhum registro para este livro.</p>
@@ -626,10 +619,7 @@
                         <option value="">Selecione um livro</option>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label for="recordDate">Data *</label>
-                    <input type="date" id="recordDate" required>
-                </div>
+                <input type="hidden" id="recordDate">
                 <div class="form-group">
                     <label for="recordWords">Quantidade de Palavras *</label>
                     <input type="number" id="recordWords" required min="1" placeholder="Ex: 1500">
@@ -640,10 +630,17 @@
                         <option value="">Nenhum capítulo específico</option>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label for="recordNotes">Notas</label>
-                    <textarea id="recordNotes" rows="2" placeholder="Observações sobre o registro"></textarea>
+                <div class="form-group" id="recordStatusGroup" style="display: none;">
+                    <label for="recordStatus">Status do capítulo</label>
+                    <select id="recordStatus">
+                        <option value="not_written">Não Escrito</option>
+                        <option value="writing">Escrevendo</option>
+                        <option value="written">Escrito</option>
+                        <option value="revised">Revisado</option>
+                        <option value="rewrite">Reescrever</option>
+                    </select>
                 </div>
+                <input type="hidden" id="recordNotes">
                 <div class="form-actions">
                     <button type="button" class="btn-close-form modal-close"><i data-lucide="x"></i></button>
                     <button type="submit" class="btn-primary">Salvar Registro</button>

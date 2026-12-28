@@ -9,7 +9,8 @@ const App = {
     currentBookId: null,
     currentBook: null,
     currentDeleteTarget: null,
-    bookChart: null,
+    allChapters: [],
+    recordChapters: [],
 
     // Book detail data
     characters: [],
@@ -175,9 +176,13 @@ const App = {
 
     async loadData() {
         try {
-            [this.books, this.records] = await Promise.all([
+            [this.books, this.records, this.allChapters] = await Promise.all([
                 Storage.getBooks(),
-                Storage.getRecords()
+                Storage.getRecords(),
+                Storage.getAllChapters().catch(error => {
+                    console.error('Erro ao buscar capítulos:', error);
+                    return [];
+                })
             ]);
 
             this.updateDashboard();
@@ -348,85 +353,34 @@ const App = {
             return;
         }
 
-        container.innerHTML = recentRecords.map(record => {
-            const book = this.books.find(b => b.id === record.bookId);
-            return `
-                <div class="record-item" data-id="${record.id}">
-                    <div class="record-info">
-                        <div class="record-color" style="background: ${book?.color || '#5b9cf0'}"></div>
-                        <div class="record-details">
-                            <h4>${this.escapeHtml(book?.title || 'Livro removido')}</h4>
-                            <p>${Storage.formatDate(record.date)}${record.notes ? ' • ' + this.escapeHtml(record.notes) : ''}</p>
-                        </div>
-                    </div>
-                    <div class="record-words">${Storage.formatWords(record.words)}</div>
-                    <div class="record-actions">
-                        <button class="btn-icon" onclick="App.editRecord('${record.id}')" title="Editar"><i data-lucide="pencil"></i></button>
-                        <button class="btn-icon" onclick="App.deleteRecord('${record.id}')" title="Excluir"><i data-lucide="trash-2"></i></button>
-                    </div>
-                </div>
-            `;
-        }).join('');
+        container.innerHTML = recentRecords.map(record => this.recordCard(record, this.allChapters)).join('');
         lucide.createIcons();
     },
 
-    // ========================================
-    // CHARTS
-    // ========================================
+    // Nome do livro, capítulo, status e palavras
+    recordCard(record, chapters) {
+        const book = this.books.find(b => b.id === record.bookId);
+        const chapter = chapters.find(c => c.id === record.chapterId);
+        const status = chapter?.status
+            ? `<span class="status-badge status-${chapter.status}">${Storage.getStatusLabel(chapter.status)}</span>` : '';
 
-    initBookChart() {
-        const ctx = document.getElementById('bookChart').getContext('2d');
-        
-        if (this.bookChart) this.bookChart.destroy();
-
-        this.bookChart = new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: [],
-                datasets: [{
-                    label: 'Palavras',
-                    data: [],
-                    borderColor: '#5b9cf0',
-                    backgroundColor: 'rgba(139, 110, 220, 0.22)',
-                    borderWidth: 3,
-                    fill: true,
-                    tension: 0.4,
-                    pointBackgroundColor: '#5b9cf0',
-                    pointBorderColor: '#fff',
-                    pointBorderWidth: 2,
-                    pointRadius: 4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: {
-                    x: { grid: { color: 'rgba(110, 160, 220, 0.16)' }, ticks: { color: '#64748b' } },
-                    y: { beginAtZero: true, grid: { color: 'rgba(110, 160, 220, 0.16)' }, ticks: { color: '#64748b', callback: (v) => Storage.formatWords(v) } }
-                }
-            }
-        });
-    },
-
-    updateBookChart(bookRecords) {
-        if (!this.bookChart) this.initBookChart();
-
-        // Group records by date and sum words
-        const dataByDate = {};
-        bookRecords.forEach(record => {
-            dataByDate[record.date] = (dataByDate[record.date] || 0) + record.words;
-        });
-
-        const sortedDates = Object.keys(dataByDate).sort();
-        const labels = sortedDates.map(date => {
-            const d = new Date(date + 'T00:00:00');
-            return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-        });
-
-        this.bookChart.data.labels = labels;
-        this.bookChart.data.datasets[0].data = sortedDates.map(date => dataByDate[date]);
-        this.bookChart.update();
+        return `
+            <div class="record-item" data-id="${record.id}">
+                <div class="record-info">
+                    <div class="record-color" style="background: ${book?.color || '#5b9cf0'}"></div>
+                    <div class="record-details">
+                        <h4>${this.escapeHtml(book?.title || 'Livro removido')}</h4>
+                        <p>${this.escapeHtml(chapter ? Storage.getChapterDisplayName(chapter) : 'Sem capítulo')}</p>
+                        ${status}
+                    </div>
+                </div>
+                <div class="record-words">${record.words.toLocaleString('pt-BR')}<small>palavras</small></div>
+                <div class="record-actions">
+                    <button class="btn-icon" onclick="App.editRecord('${record.id}')" title="Editar"><i data-lucide="pencil"></i></button>
+                    <button class="btn-icon" onclick="App.deleteRecord('${record.id}')" title="Excluir"><i data-lucide="trash-2"></i></button>
+                </div>
+            </div>
+        `;
     },
 
     // ========================================
@@ -553,9 +507,6 @@ const App = {
             this.renderRoyalties();
         }
 
-        // Update chart
-        this.initBookChart();
-        this.updateBookChart(bookRecords);
 
         // Reset to appropriate tab (royalties for launched, progress for others)
         if (this.currentBook.isLaunched) {
@@ -582,34 +533,7 @@ const App = {
             return;
         }
 
-        container.innerHTML = records.map(record => {
-            // Find chapter name if exists
-            let chapterInfo = '';
-            if (record.chapterId) {
-                const chapter = this.chapters.find(c => c.id === record.chapterId);
-                if (chapter) {
-                    chapterInfo = Storage.getChapterDisplayName(chapter);
-                }
-            }
-            const subtitle = chapterInfo || record.notes || '';
-            
-            return `
-                <div class="record-item" data-id="${record.id}">
-                    <div class="record-info">
-                        <div class="record-color" style="background: ${this.currentBook?.color || '#5b9cf0'}"></div>
-                        <div class="record-details">
-                            <h4>${Storage.formatDate(record.date)}</h4>
-                            <p>${this.escapeHtml(subtitle || 'Sem capítulo')}</p>
-                        </div>
-                    </div>
-                    <div class="record-words">${Storage.formatWords(record.words)}</div>
-                    <div class="record-actions">
-                        <button class="btn-icon" onclick="event.stopPropagation(); App.editRecord('${record.id}')" title="Editar"><i data-lucide="pencil"></i></button>
-                        <button class="btn-icon" onclick="event.stopPropagation(); App.deleteRecord('${record.id}')" title="Excluir"><i data-lucide="trash-2"></i></button>
-                    </div>
-                </div>
-            `;
-        }).join('');
+        container.innerHTML = records.map(record => this.recordCard(record, this.chapters)).join('');
         lucide.createIcons();
     },
 
@@ -752,6 +676,12 @@ const App = {
         const table = document.querySelector('.chapters-table');
 
         Writer.refresh();
+
+        this.allChapters = this.allChapters
+            .filter(c => c.bookId !== this.currentBookId)
+            .concat(this.chapters);
+        this.renderRecentRecords();
+        this.renderBookRecords(this.records.filter(r => r.bookId === this.currentBookId));
 
         if (this.chapters.length === 0) {
             table.style.display = 'none';
@@ -997,6 +927,7 @@ const App = {
         document.getElementById('btnAddScenario').addEventListener('click', () => this.openScenarioModal());
 
         // Chapter
+        document.getElementById('recordChapter').addEventListener('change', () => this.updateRecordStatus());
         document.getElementById('btnAddChapter').addEventListener('click', () => this.openChapterModal());
         document.getElementById('chapterWordSource').addEventListener('change', () => this.updateChapterWordFields());
 
@@ -1078,6 +1009,7 @@ const App = {
         document.getElementById('recordId').value = '';
         document.getElementById('recordDate').value = Storage.getDateString();
 
+        document.querySelector('#modalNewRecord h2').textContent = recordId ? 'Editar Registro' : 'Novo Registro';
         this.updateBookSelect();
 
         // Add event listener for book change to update chapters
@@ -1099,6 +1031,7 @@ const App = {
                 this.updateChapterSelect(record.bookId).then(() => {
                     if (record.chapterId) {
                         document.getElementById('recordChapter').value = record.chapterId;
+                        this.updateRecordStatus();
                     }
                 });
             }
@@ -1117,9 +1050,18 @@ const App = {
         }
     },
 
+    updateRecordStatus() {
+        const id = document.getElementById('recordChapter').value;
+        const chapter = this.recordChapters.find(c => c.id === id);
+        document.getElementById('recordStatusGroup').style.display = chapter ? 'block' : 'none';
+        if (chapter) document.getElementById('recordStatus').value = chapter.status || 'writing';
+    },
+
     async updateChapterSelect(bookId) {
         const select = document.getElementById('recordChapter');
         select.innerHTML = '<option value="">Nenhum capítulo específico</option>';
+        this.recordChapters = [];
+        this.updateRecordStatus();
         
         if (!bookId) return;
         
@@ -1134,6 +1076,7 @@ const App = {
                 return (a.number || 0) - (b.number || 0);
             });
             
+            this.recordChapters = chapters;
             chapters.forEach(chapter => {
                 const option = document.createElement('option');
                 option.value = chapter.id;
@@ -1564,6 +1507,12 @@ const App = {
             } else {
                 await Storage.createRecord(recordData);
                 this.showToast('Registro salvo!', 'success');
+            }
+            // o status pertence ao capítulo
+            const chapter = this.recordChapters.find(c => c.id === recordData.chapterId);
+            const status = document.getElementById('recordStatus').value;
+            if (chapter && chapter.status !== status) {
+                await Storage.updateChapter(chapter.id, { status });
             }
             this.closeAllModals();
             await this.loadData();
