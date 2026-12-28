@@ -77,6 +77,11 @@ const App = {
         });
         document.getElementById('btnLogoutMobile').addEventListener('click', () => this.handleLogout());
 
+        // ao abrir o app, sempre começa na tela inicial
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+        localStorage.removeItem('lastPage');
+        localStorage.removeItem('lastBookId');
+
         await this.loadData();
 
         document.getElementById('recordDate').value = Storage.getDateString();
@@ -239,14 +244,17 @@ const App = {
     },
 
     navigateTo(page, bookId = null) {
+        // dentro de um livro, o menu continua marcando "Livros"
+        const section = page === 'bookDetails' ? 'books' : page;
         document.querySelectorAll('.nav-item, .mobile-nav-item').forEach(item => {
-            item.classList.toggle('active', item.dataset.page === page);
+            item.classList.toggle('active', item.dataset.page === section);
         });
 
         document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
         
         if (page === 'dashboard') {
             document.getElementById('dashboardPage').classList.add('active');
+            this.positionShelf();
             window.location.hash = 'dashboard';
             localStorage.setItem('lastPage', 'dashboard');
             localStorage.removeItem('lastBookId');
@@ -320,6 +328,10 @@ const App = {
                 Writer.flush();
                 if (btn.dataset.tab === 'chapters') this.renderChapters();
                 btn.classList.add('active');
+                // leva o menu do livro até a aba escolhida
+                const nav = btn.parentElement;
+                const offset = btn.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+                nav.scrollLeft += offset - (nav.clientWidth - btn.offsetWidth) / 2;
                 const tabId = 'tab' + btn.dataset.tab.charAt(0).toUpperCase() + btn.dataset.tab.slice(1);
                 document.getElementById(tabId).classList.add('active');
             });
@@ -394,49 +406,142 @@ const App = {
 
     updateDashboard() {
         this.renderGreeting();
+        this.renderShelf();
+        this.renderRecentRecords(); // sempre com todos os livros
+    },
+
+    isWritten(chapter) {
+        return chapter.status === 'written' || chapter.status === 'revised';
+    },
+
+    // Livros em andamento, o mais mexido primeiro
+    writingBooks() {
         const entries = this.feed();
+        const position = book => {
+            const index = entries.findIndex(e => e.bookId === book.id);
+            return index === -1 ? entries.length : index;
+        };
+        return this.books.filter(b => !b.isLaunched).sort((a, b) => position(a) - position(b));
+    },
+
+    renderShelf() {
+        const carousel = document.getElementById('nowCarousel');
+        const books = this.writingBooks();
+
+        const saved = localStorage.getItem('dashboardBook');
+        this.dashboardBookId = books.some(b => b.id === saved) ? saved : books[0]?.id || null;
+
+        carousel.classList.toggle('single', books.length <= 1);
+        // sem livro em andamento, o cartão mostra os números gerais
+        carousel.innerHTML = books.length ? books.map(book => this.nowCard(book)).join('') : this.summaryCard();
+        document.getElementById('nowDots').innerHTML = books.length > 1
+            ? books.map(b => `<button type="button" data-book="${b.id}" aria-label="Ver ${this.escapeHtml(b.title)}"></button>`).join('') : '';
+
+        carousel.querySelectorAll('.now-cover').forEach(el =>
+            el.onclick = () => this.openBookModal(el.dataset.book));
+        carousel.querySelectorAll('[data-continue]').forEach(el =>
+            el.onclick = () => this.continueWriting(el.dataset.continue));
+        document.querySelectorAll('#nowDots button').forEach(dot =>
+            dot.onclick = () => { this.selectBook(dot.dataset.book); this.positionShelf(true); });
+        carousel.onscroll = () => {
+            clearTimeout(this.shelfTimer);
+            this.shelfTimer = setTimeout(() => this.onShelfScroll(), 80);
+        };
+
+        this.selectBook(this.dashboardBookId);
+        this.positionShelf();
+        lucide.createIcons();
+    },
+
+    // Enfeite e os três números (de um livro, ou de todos se não houver um)
+    nowStats(bookId) {
+        const entries = this.feed(bookId);
         const perChapter = {};
         entries.forEach(e => {
             if (e.chapterId) perChapter[e.chapterId] = (perChapter[e.chapterId] || 0) + (e.words || 0);
         });
-        const isWritten = c => c.status === 'written' || c.status === 'revised';
+        const written = this.allChapters.filter(c => (!bookId || c.bookId === bookId) && this.isWritten(c)).length;
 
-        document.getElementById('totalWords').textContent = Storage.calculateTotalWords(entries).toLocaleString('pt-BR');
-        document.getElementById('writtenCount').textContent = this.allChapters.filter(isWritten).length;
-        document.getElementById('longestChapter').textContent = Storage.formatWords(Math.max(0, ...Object.values(perChapter)));
-
-        this.renderNowCard(entries, isWritten);
-        this.renderRecentRecords();
+        return `
+            <svg class="hero-flourish" viewBox="0 0 200 24" aria-hidden="true">
+                <path d="M88 12C70 12 66 3 50 4s-18 13-8 13 6-11-6-9S18 14 6 12M112 12c18 0 22-9 38-8s18 13 8 13-6-11 6-9 18 6 30 4"/>
+                <path class="gem" d="M100 3l3 6 7 3-7 3-3 6-3-6-7-3 7-3z"/>
+            </svg>
+            <div class="now-stats">
+                <div><strong>${Storage.calculateTotalWords(entries).toLocaleString('pt-BR')}</strong><span>palavras</span></div>
+                <div><strong>${written}</strong><span>capítulos</span></div>
+                <div><strong>${Storage.formatWords(Math.max(0, ...Object.values(perChapter)))}</strong><span>maior capítulo</span></div>
+            </div>
+        `;
     },
 
-    renderNowCard(entries, isWritten) {
-        const card = document.getElementById('nowCard');
-        const open = this.books.filter(b => !b.isLaunched);
-        const latest = entries.find(e => open.some(b => b.id === e.bookId));
-        const book = open.find(b => b.id === latest?.bookId) || open[0];
-        card.style.display = book ? 'block' : 'none';
-        if (!book) return;
+    summaryCard() {
+        return `<article class="now-card">${this.nowStats(null)}</article>`;
+    },
 
+    nowCard(book) {
         const chapters = this.allChapters.filter(c => c.bookId === book.id);
-        const done = chapters.filter(isWritten).length;
+        const done = chapters.filter(c => this.isWritten(c)).length;
         const percent = chapters.length ? Math.round(done / chapters.length * 100) : 0;
-        const cover = document.getElementById('nowCover');
-        cover.style.background = book.cover
-            ? `center / cover no-repeat url("${book.cover}")` : book.color || '#8a63d2';
-        cover.textContent = book.cover ? '' : book.emoji || '';
-        cover.onclick = () => this.openBookModal(book.id);
-        document.getElementById('nowTitle').textContent = book.title;
-        document.getElementById('nowText').textContent = chapters.length
-            ? `${done} de ${chapters.length} capítulos escritos` : 'A primeira página está esperando';
-        document.getElementById('nowFill').style.width = `${Math.max(percent, 8)}%`;
+        const cover = book.cover
+            ? `<img src="${book.cover}" alt="">`
+            : `<span class="now-placeholder"><small>${this.escapeHtml(book.title)}</small>${book.emoji || '📖'}</span>`;
 
+        return `
+            <article class="now-card" data-book="${book.id}">
+                <div class="now-book">
+                    <button type="button" class="now-cover" data-book="${book.id}" aria-label="Editar capa"
+                        style="background: ${book.color || '#8a63d2'}">${cover}</button>
+                    <div class="now-info">
+                        <h3>${this.escapeHtml(book.title)}</h3>
+                        <div class="now-progress"><div style="width: ${percent}%"><i data-lucide="feather"></i></div></div>
+                        <div class="now-numbers">
+                            <span>${chapters.length ? `${done} de ${chapters.length} capítulos` : 'Sem capítulos ainda'}</span>
+                            <strong>${percent}%</strong>
+                        </div>
+                    </div>
+                </div>
+                ${this.nowStats(book.id)}
+                <button type="button" class="btn-primary" data-continue="${book.id}">Continuar escrevendo</button>
+            </article>
+        `;
+    },
+
+    // Marca o livro que está à mostra no carrossel
+    selectBook(bookId) {
+        this.dashboardBookId = bookId;
+        if (bookId) localStorage.setItem('dashboardBook', bookId);
+        document.querySelectorAll('#nowDots button').forEach(dot =>
+            dot.classList.toggle('active', dot.dataset.book === bookId));
+    },
+
+    onShelfScroll() {
+        const carousel = document.getElementById('nowCarousel');
+        const center = carousel.scrollLeft + carousel.clientWidth / 2;
+        const distance = card => Math.abs(card.offsetLeft + card.offsetWidth / 2 - center);
+        const card = [...carousel.children].sort((a, b) => distance(a) - distance(b))[0];
+        if (card && carousel.clientWidth && card.dataset.book !== this.dashboardBookId) {
+            this.selectBook(card.dataset.book);
+        }
+    },
+
+    positionShelf(smooth = false) {
+        const carousel = document.getElementById('nowCarousel');
+        const card = carousel.querySelector(`.now-card[data-book="${this.dashboardBookId}"]`);
+        if (!card) return;
+        carousel.scrollTo({
+            left: card.offsetLeft - (carousel.clientWidth - card.offsetWidth) / 2,
+            behavior: smooth ? 'smooth' : 'auto'
+        });
+    },
+
+    async continueWriting(bookId) {
+        const chapters = this.allChapters.filter(c => c.bookId === bookId);
         const next = [...chapters].sort((a, b) => (b.wordsUpdatedAt || 0) - (a.wordsUpdatedAt || 0)
-            || isWritten(a) - isWritten(b) || (a.number || 0) - (b.number || 0))[0];
-        document.getElementById('btnContinue').onclick = async () => {
-            await this.openBookDetails(book.id);
-            if (next) Writer.openChapter(next.id);
-            else document.querySelector('.tab-btn[data-tab="writing"]').click();
-        };
+            || this.isWritten(a) - this.isWritten(b) || (a.number || 0) - (b.number || 0))[0];
+        await this.openBookDetails(bookId);
+        if (next) Writer.openChapter(next.id);
+        else document.querySelector('.tab-btn[data-tab="writing"]').click();
     },
 
     // chamado quando a contagem de um capítulo muda
